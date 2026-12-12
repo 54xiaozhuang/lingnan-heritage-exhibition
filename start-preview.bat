@@ -12,7 +12,19 @@ if not exist node_modules (
   )
 )
 
-start "lingnan-feiyi-dev" cmd /k "npm run dev"
+if not exist dist (
+  echo 首次构建...
+  call npm run build
+  if errorlevel 1 (
+    echo 构建失败，请检查 Node.js 版本与依赖。
+    pause
+    exit /b 1
+  )
+) else (
+  echo 使用已有 dist；改了源码请先执行 npm run build 再双击本文件。
+)
+
+start "lingnan-feiyi-preview" cmd /k "npm run preview -- --port 4173"
 timeout /t 4 /nobreak >nul
-start "" "http://localhost:5173/"
+start "" "http://localhost:4173/"
 exit /b 0

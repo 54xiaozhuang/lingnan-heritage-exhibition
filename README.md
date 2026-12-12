@@ -6,19 +6,27 @@
 
 ```bash
 npm install
-npm run dev      # 默认 http://localhost:5173
 npm run build    # 产出 dist/
-npm run preview  # 本地预览构建结果
+npm run preview  # 本地预览构建结果，http://localhost:4173
 ```
+
+> 验收建议用 build + preview：Vite 开发服务器会把 `public/hall-3d/index.html` 当模块入口解析，3D 馆在 `npm run dev`（5173）下会报 `Failed to resolve import "three/addons/..."`；`npm run dev` 只适合改普通页面。
 
 后端（可选，展示端不依赖它也能独立运行）：
 
 ```bash
+# 1) 装后端依赖
 cd server
 npm install
-node tools/export-data.mjs   # 从展示端数据生成 bundle
-npm run seed                 # 建库并导入 46 件展品
-npm run dev                  # http://127.0.0.1:3000/api
+
+# 2) 生成数据 bundle：必须在项目根目录执行（脚本要读展示端的 src/data）
+cd ..
+node server/tools/export-data.mjs
+
+# 3) 建库导入并启动
+cd server
+npm run seed        # 建库并导入 46 件展品
+npm run dev         # http://127.0.0.1:3000/api
 ```
 
 > 后端详细启动步骤、演示账号与数据库说明见 `server/README.md`。本机演示用的是 3307 端口的便携 MySQL 实例；换自己的 MySQL 只需改 `server/.env`。
@@ -43,7 +51,7 @@ npm run dev:h5    # http://127.0.0.1:5175
 npm run build:h5  # 产出 dist/build/h5
 ```
 
-> Windows 下可以直接双击根目录的 `start-preview.bat`：首次会自动安装依赖，启动开发服务器并打开 `http://localhost:5173/`。3D 展馆地址为 `http://localhost:5173/hall-3d`。
+> Windows 下可以直接双击根目录的 `start-preview.bat`：首次会自动安装依赖并构建，然后启动预览服务并打开 `http://localhost:4173/`。3D 展馆地址为 `http://localhost:4173/hall-3d`。
 >
 > 如果只想单独看 3D 展厅，可以直接双击 `public/hall-3d/index.html`。它是单文件 Three.js 页面，不依赖 Vue 开发服务器，但需要联网加载 CDN 依赖。
 

@@ -33,11 +33,12 @@ npm install
 
 # 1) 准备 MySQL（本机演示实例 3307，root 空密码）
 #    如果用自己的 MySQL，改 .env 的 DB_PORT / DB_PASSWORD 即可
-# 2) 生成数据 bundle 并导入
-node tools/export-data.mjs
+# 2) 生成数据 bundle：在项目根目录执行（脚本要读展示端的 src/data）
+cd ..
+node server/tools/export-data.mjs
+# 3) 建库导入并启动
+cd server
 npm run seed
-
-# 3) 启动
 npm run dev        # 或 npm start，http://127.0.0.1:3000/api
 ```
 
