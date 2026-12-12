@@ -1,10 +1,6 @@
-// 展品数据：新增展品时按同一结构追加即可
-import { newExhibits } from './newExhibits'
-import { newExhibits2 } from './newExhibits2'
+import { asset } from '@/utils/asset'
 
-const asset = (name) => `${import.meta.env.BASE_URL}images/${name}`
-
-const coreExhibits = [
+export const coreExhibits = [
   {
     no: '01',
     slug: 'yuexiu',
@@ -877,31 +873,3 @@ const coreExhibits = [
     ],
   },
 ]
-
-export const exhibits = [...coreExhibits, ...newExhibits, ...newExhibits2]
-
-// 浏览顺序：按展品数量与大众影响力排，不再沿用国家级名录的固定分类次序
-// （名录分类本身是 Ⅰ—Ⅹ 十类，见「关于非遗」页的科普，不改）
-export const categories = [
-  '全部',
-  '传统美术',
-  '传统技艺',
-  '传统戏剧',
-  '传统舞蹈',
-  '传统音乐',
-  '传统体育、游艺与杂技',
-  '曲艺',
-  '民俗',
-  '民间文学',
-  '传统医药',
-]
-
-// 展览的基本信息，供首屏与页脚复用
-export const exhibitionInfo = {
-  title: '岭南非遗数字展',
-  subtitle: '物以载道 · 技以传心',
-  period: '2026.12 — 2027.03',
-  edition: '第一回 · 岭南工巧',
-  editionNote: '四十六件展品 · 十大门类 · 四区索引',
-  count: exhibits.length,
-}

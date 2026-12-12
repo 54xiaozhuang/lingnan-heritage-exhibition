@@ -1,6 +1,6 @@
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import HallGuideWelcome from '@/components/HallGuideWelcome.vue'
+import HallGuideWelcome from '@/components/guide/HallGuideWelcome.vue'
 import { hallGuideSlots } from '@/data/hallGuide'
 
 // 3D 展馆独立页面：用 iframe 保留用户提供的单文件 Three.js 展厅。

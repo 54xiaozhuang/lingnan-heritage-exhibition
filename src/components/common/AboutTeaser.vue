@@ -1,5 +1,5 @@
 <script setup>
-import ExhibitImage from '@/components/ExhibitImage.vue'
+import ExhibitImage from '@/components/exhibit/ExhibitImage.vue'
 
 // 数据来源：广东省文化和旅游厅，2024 年 6 月
 const stats = [

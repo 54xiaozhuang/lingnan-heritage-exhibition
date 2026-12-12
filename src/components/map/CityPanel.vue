@@ -4,7 +4,7 @@
  * 只负责呈现，筛选与归属判断在 MapView / geo.js 中完成
  */
 import { computed, ref, watch } from 'vue'
-import ExhibitImage from '@/components/ExhibitImage.vue'
+import ExhibitImage from '@/components/exhibit/ExhibitImage.vue'
 import { ZONE_LABELS, cityMap, totalOfCity } from '@/data/geo'
 
 const props = defineProps({

@@ -1,9 +1,9 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
-import AppNavbar from '@/components/AppNavbar.vue'
-import AppFooter from '@/components/AppFooter.vue'
-import VisitorAssistant from '@/components/VisitorAssistant.vue'
+import AppNavbar from '@/components/layout/AppNavbar.vue'
+import AppFooter from '@/components/layout/AppFooter.vue'
+import VisitorAssistant from '@/components/guide/VisitorAssistant.vue'
 
 const route = useRoute()
 // 3D 展馆为沉浸页：保留顶部导航，隐藏页脚、进度线与回顶按钮

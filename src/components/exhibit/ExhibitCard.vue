@@ -1,5 +1,5 @@
 <script setup>
-import ExhibitImage from '@/components/ExhibitImage.vue'
+import ExhibitImage from '@/components/exhibit/ExhibitImage.vue'
 
 defineProps({
   exhibit: { type: Object, required: true },

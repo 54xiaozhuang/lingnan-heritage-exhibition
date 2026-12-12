@@ -79,7 +79,7 @@ pnpm --dir mobile build:h5    # 产出 dist/build/h5
 - 传统体育、游艺与杂技：咏春拳、蔡李佛拳、赛龙舟
 - 民间文学：珠玑巷人南迁传说、五羊传说、雷州歌
 
-数据拆分为 `src/data/newExhibits.js`（12 件新展品）、`src/data/newExhibits2.js`（10 件，补齐深圳、珠海、汕头、茂名、惠州、汕尾、河源、清远、中山、云浮 10 个地市）、`timeline.js`（22 条时间轴）、`regions.js`（四区索引）、`inheritors.js`（14 位传承人）；`exhibits.js` 合并三组展品后共 46 件，`categories` 扩为十大门类。22 件新增展品各配 3 张公开资料图片（`cover` / `gallery`，图注标注来源）；表演类展品均补了可嵌入的 B 站视频，`videos` 共 38 条。图片未就绪时列表与详情页以纸色题名占位。
+数据按批次拆分为 `src/data/exhibits/batch2.js`（12 件新展品）、`batch3.js`（10 件，补齐深圳、珠海、汕头、茂名、惠州、汕尾、河源、清远、中山、云浮 10 个地市）、`timeline.js`（22 条时间轴）、`regions.js`（四区索引）、`inheritors.js`（14 位传承人）；`src/data/exhibits/index.js` 合并三批展品后共 46 件，`categories` 扩为十大门类。22 件新增展品各配 3 张公开资料图片（`cover` / `gallery`，图注标注来源）；表演类展品均补了可嵌入的 B 站视频，`videos` 共 38 条。图片未就绪时列表与详情页以纸色题名占位。
 
 传承人数据中标「【待核】」的字段（8 位从艺年数）与省级批次说明，见交付的《lingnan-heritage-checklist.md》。下方旧版 QA 记录保留原文，作为 24 件时期的历史说明。
 
@@ -229,38 +229,24 @@ src/
 ├─ router/index.js         # 路由与滚动行为
 ├─ directives/reveal.js    # 滚动显现指令（IntersectionObserver）
 ├─ assets/main.css         # Tailwind 分层、纸纹、暗角、动效
-├─ data/exhibits.js        # 24 件旧藏展品与展览信息（合并 newExhibits、newExhibits2 后共 46 件）
-├─ data/assistantKnowledge.js # 小粤问答本地知识库、兜底规则与意图匹配
-├─ data/hallGuide.js       # 3D 四个展台的短讲解文案与欢迎语
-├─ data/xiaoyueTiming.js   # 讲解音频的逐词时间轴（脚本生成，勿手改）
+├─ assets/games/tea.css    # 潮州茶席游戏样式（从 TeaGame.vue 外置）
+├─ utils/asset.js          # 图片路径拼接，数据文件共用
+├─ data/
+│  ├─ exhibits/            # 展品数据：index（汇总）/ core（旧藏）/ batch2 / batch3
+│  ├─ assistantKnowledge.js # 小粤问答本地知识库、兜底规则与意图匹配
+│  ├─ hallGuide.js         # 3D 四个展台的短讲解文案与欢迎语
+│  ├─ xiaoyueTiming.js     # 讲解音频的逐词时间轴（脚本生成，勿手改）
+│  └─ geo.js / timeline.js / regions.js / inheritors.js
 ├─ components/
-│  ├─ AppNavbar.vue        # 固定导航 + 账户入口 + 移动端菜单
-│  ├─ AuthModal.vue        # 登录弹窗 + 演示账号自动填入
-│  ├─ AppFooter.vue        # 页脚：版权、非遗说明、参考来源
-│  ├─ SiteHero.vue         # 首页全屏横幅
-│  ├─ SectionTitle.vue     # 统一标题组件
-│  ├─ ExhibitImage.vue     # 懒加载图片 + 暗角 + 失败兜底
-│  ├─ ExhibitCard.vue      # 展品卡片
-│  ├─ HallGuideWelcome.vue # 3D 右下角全身小粤 + 讲解气泡 + 逐词同步 + 可静音
-│  ├─ VisitorAssistant.vue # 右下角小粤入口 + 侧边抽屉/手机全屏对话
-│  ├─ InteractiveBanner.vue# 互动板块入口（含粤绣绣坊 / 潮州茶席两个入口）
-│  ├─ GameTabs.vue        # 互动小游戏页内双 tab（绣坊 / 茶席）
-│  ├─ TeaGame.vue         # 潮州茶席七式小游戏（状态机 + SVG 茶席 + 茶签导出）
-│  ├─ AboutTeaser.vue      # 首页关于非遗
-│  ├─ ChapterRail.vue      # 首页右侧章节导轨（1440px 以上显示）
-│  ├─ ImageViewer.vue      # 展品影像灯箱（缩放 / 键盘 / 焦点管理）
-│  └─ StitchGame.vue       # 粤绣绣格小游戏
+│  ├─ layout/              # AppNavbar、AppFooter、SectionTitle、ChapterRail、SiteHero
+│  ├─ exhibit/             # ExhibitCard、ExhibitImage、ImageViewer
+│  ├─ guide/               # HallGuideWelcome、VisitorAssistant
+│  ├─ game/                # InteractiveBanner、GameTabs、TeaGame、StitchGame
+│  ├─ common/              # AuthModal、AboutTeaser
+│  └─ map/                 # GuangdongMap、MapBoard、CityPanel
 ├─ composables/
 │  └─ useAuth.js           # 登录状态、本地持久化、演示账号
-└─ views/
-   ├─ HomeView.vue
-   ├─ ExhibitsView.vue
-   ├─ ExhibitDetailView.vue
-   ├─ Hall3DView.vue        # 3D 展馆 iframe 容器 + 小粤消息桥接
-   ├─ GameView.vue          # 粤绣绣坊页（顶部双 tab、底部茶席入口）
-   ├─ TeaGameView.vue       # 潮州茶席页（页头、茶事四则、茶席游戏、观展接续）
-   ├─ AboutView.vue
-   └─ NotFoundView.vue
+└─ views/                  # Home、Exhibits、Detail、Hall3D、Game、Tea、Context、Map、About、NotFound
 
 server/                     # 后端（Express + MySQL），可独立启动
 ├─ src/                      # 路由、中间件、连接池
@@ -290,21 +276,17 @@ public/
 ├─ models/chaozhou-mudiao.glb # 潮州金漆木雕花板一对（Hunyuan3D 源，简化 + 量化后 3.36 MB）
 ├─ models/duanyan-inkstone.glb # 端砚低模（源文件缺 accessors，已修复并转 Y-up）
 ├─ viewer-3d/index.html      # 通用单文件 viewer：按 ?model= 载入 GLB，或按 ?mode=plate&image= 生成三维影像展牌
-├─ hall-3d/index.html       # 用户提供的单文件 Three.js 展厅；4 个展台 + 42 幅挂画 + 点击讲解桥接
+├─ hall-3d/index.html       # 单文件 Three.js 展厅；4 个展台 + 42 幅挂画 + 点击讲解桥接
 ├─ hall-3d/exhibits-data.js # 42 个挂位与 42 件展品数据（tools/build_hall_walls.mjs 生成）
 ├─ audio/xiaoyue/           # 47 段讲解音频（welcome + 4 个展台 + 42 幅挂画，zh-CN-XiaoyiNeural）
 ├─ audio/assistant/         # 191 段小粤问答语音，与 3D 馆同音色，按答案片段拼接
 ├─ video/guide-loop-silver.webm # 小粤柔和银灰透明讲解视频（VP9 + Alpha，396×692，5.04s；讲解时循环）
-├─ video/guide-loop-alpha.webm # 原蓝衣透明视频，保留作素材回退
 ├─ video/guide-head.mp4     # 小粤头部 4.54s 无声循环（普通页面聊一聊头部）
 ├─ images/guide-avatar.jpg  # 小粤头部头像（普通页面入口、气泡、消息头像）
-├─ images/guide-loop-start-silver.png # 银灰视频首帧，作为未讲解时的静态海报与视频兜底
-├─ images/guide-loop-start.png # 原蓝衣首帧，保留作素材回退
-├─ images/guide-fullbody.png # 原蓝衣全身静态图，保留作素材回退
+└─ images/guide-loop-start-silver.png # 银灰视频首帧，作为未讲解时的静态海报与视频兜底
 ```
 
-> 说明：旧版深度讲解文件（`src/views/GuideView.vue`、`src/data/guideChapters.js`、`src/components/DigitalGuideTeaser.vue`、`public/audio/guide-01..04.mp3`、`public/video/digital-guide.mp4`）仍保留在磁盘上作为回退素材，但已不注册路由、不被当前页面引用，也不参与当前界面；如需彻底精简，可另行删除。
-
+> 说明：旧版「深度讲解」相关文件已在 2026-12-12 整理时移出项目，当前源码不再包含 `GuideView.vue`、`guideChapters.js`、`DigitalGuideTeaser.vue` 及对应音视频；整理记录见 `docs/整理报告.md`。
 ## 后端（Express + MySQL）
 
 `server/` 按 `docs/02-数据库设计.md` 与 `docs/03-接口清单.md` 实现，26 个接口分七组：鉴权（注册 / 登录 / 当前用户 / 退出）、展品（列表筛选分页 / 详情 / 增删改 / 多图上传）、门类与文化区与 21 市、评论（先审后发）、收藏（幂等）、评论审核、看板统计。
@@ -358,7 +340,7 @@ public/
 
 **5 秒素材的处理**：绿幕原片与浅灰底原片均为 720 × 720、24fps、5.04 秒 HEVC。绿幕视频经 MediaKit 的 `matte-greenscreen-video` 处理后，结果实际是 H.264、yuv420p、仍带绿色背景，没有 Alpha，不能当透明 WebM 用；本地 ffmpeg 的 `chromakey` / `colorkey` 也会吃掉白帽、浅色衣料和靴子。这条路径得到过一版第 2.5 秒的蓝衣静态帧，现保留作素材备份；当前实际使用的是后续透明 WebM 的银灰版。
 
-**透明视频与银灰调色**：你后续提供的 `character_cutout.webm` 是 720 × 720、24fps、5.042 秒的 VP9 + Alpha（`alpha_mode=1`）。用 `ffmpeg -c:v libvpx-vp9` 解码后按全帧透明边界裁成 396 × 692，先保留原蓝衣版 `public/video/guide-loop-alpha.webm`；再用 `tools/recolor_guide_silver.py` 只对蓝 / 青色相（约 180°–267°、饱和度 > 18）做选择性低饱和与提亮，肤色、金饰、红饰不动，生成 `public/video/guide-loop-silver.webm`（VP9 / `yuva420p`，约 1.56MB）和首帧 `guide-loop-start-silver.png`。Edge / Chrome 已实测透明合成正常；视频不再自动播放，讲解开始时才 `play()`，循环只用于讲解持续期间；讲解结束或关闭气泡后暂停并回到 0 秒。静音按钮只把音频静音，既不暂停播放，也不暂停视频，文字与画面继续到这次讲解自然结束。人物层保留 `<video>`，银灰首帧同时作为 3.2 秒加载超时、`error` 或不支持 Alpha 时的兜底。5 秒循环只做待机 / 说话动作，不做口型同步。旧 `public/video/digital-guide.mp4` 仍保留作回退，不在 3D 页使用；`guide-head.mp4` 仍用于普通页面聊一聊头部。
+**透明视频与银灰调色**：你后续提供的 `character_cutout.webm` 是 720 × 720、24fps、5.042 秒的 VP9 + Alpha（`alpha_mode=1`）。用 `ffmpeg -c:v libvpx-vp9` 解码后按全帧透明边界裁成 396 × 692，原蓝衣版 `guide-loop-alpha.webm` 已在整理时归档移出；再用 `tools/recolor_guide_silver.py` 只对蓝 / 青色相（约 180°–267°、饱和度 > 18）做选择性低饱和与提亮，肤色、金饰、红饰不动，生成 `public/video/guide-loop-silver.webm`（VP9 / `yuva420p`，约 1.56MB）和首帧 `guide-loop-start-silver.png`。Edge / Chrome 已实测透明合成正常；视频不再自动播放，讲解开始时才 `play()`，循环只用于讲解持续期间；讲解结束或关闭气泡后暂停并回到 0 秒。静音按钮只把音频静音，既不暂停播放，也不暂停视频，文字与画面继续到这次讲解自然结束。人物层保留 `<video>`，银灰首帧同时作为 3.2 秒加载超时、`error` 或不支持 Alpha 时的兜底。5 秒循环只做待机 / 说话动作，不做口型同步。旧 `public/video/digital-guide.mp4` 已归档移出项目；`guide-head.mp4` 仍用于普通页面聊一聊头部。
 
 **首屏与章节**：Hero 背景以 0.12 倍速轻移，最多 72px，`prefers-reduced-motion` 时不启用；右侧章节导轨在首屏之后出现，当前章节以「中文名 + 细线 + 编号」标示，滚动到深色互动单元时自动切换为浅色文字，进入页脚自动淡出。窄屏隐藏导轨，隐藏时链接为 `tabindex="-1"`，不会进入键盘序列。页面顶部 1px 阅读进度线用 rAF 合并滚动测量。
 

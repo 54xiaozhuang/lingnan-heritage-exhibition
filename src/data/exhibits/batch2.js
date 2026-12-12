@@ -1,6 +1,6 @@
 // 第二批补充展品（2026-12）：图片取自公开资料，仅用于课程演示；视频待补。
 // 字段顺序与 exhibits.js 中的对象保持一致。
-const asset = (name) => `${import.meta.env.BASE_URL}images/${name}`
+import { asset } from '@/utils/asset'
 
 export const newExhibits = [
   {

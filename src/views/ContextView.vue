@@ -4,7 +4,7 @@ import { exhibits } from '@/data/exhibits'
 import { timeline, timelineTracks } from '@/data/timeline'
 import { regions } from '@/data/regions'
 import { inheritors } from '@/data/inheritors'
-import SectionTitle from '@/components/SectionTitle.vue'
+import SectionTitle from '@/components/layout/SectionTitle.vue'
 
 const activeTrack = ref('全部')
 

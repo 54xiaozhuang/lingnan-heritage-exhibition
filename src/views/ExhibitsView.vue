@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { categories, exhibits } from '@/data/exhibits'
 import { regions } from '@/data/regions'
 import { inheritors } from '@/data/inheritors'
-import ExhibitCard from '@/components/ExhibitCard.vue'
+import ExhibitCard from '@/components/exhibit/ExhibitCard.vue'
 
 const activeCategory = ref('全部')
 

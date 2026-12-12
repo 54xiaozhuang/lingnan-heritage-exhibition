@@ -1,6 +1,6 @@
 // 第三批补充展品（2026-12）：补齐深圳、珠海、汕头、茂名、惠州、汕尾、河源、清远、中山、云浮 10 个地市，
 // 图片取自公开资料，仅用于课程演示。
-const asset = (name) => `${import.meta.env.BASE_URL}images/${name}`
+import { asset } from '@/utils/asset'
 
 export const newExhibits2 = [
   {

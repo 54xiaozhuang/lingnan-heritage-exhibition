@@ -2,8 +2,8 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { exhibits } from '@/data/exhibits'
-import ExhibitImage from '@/components/ExhibitImage.vue'
-import ImageViewer from '@/components/ImageViewer.vue'
+import ExhibitImage from '@/components/exhibit/ExhibitImage.vue'
+import ImageViewer from '@/components/exhibit/ImageViewer.vue'
 
 const route = useRoute()
 const activeImage = ref(0)

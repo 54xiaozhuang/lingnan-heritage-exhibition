@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import AuthModal from '@/components/AuthModal.vue'
+import AuthModal from '@/components/common/AuthModal.vue'
 import { useAuth } from '@/composables/useAuth'
 
 const route = useRoute()

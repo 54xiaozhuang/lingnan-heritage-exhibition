@@ -1,6 +1,6 @@
 <script setup>
-import GameTabs from '@/components/GameTabs.vue'
-import StitchGame from '@/components/StitchGame.vue'
+import GameTabs from '@/components/game/GameTabs.vue'
+import StitchGame from '@/components/game/StitchGame.vue'
 
 const notes = [
   {

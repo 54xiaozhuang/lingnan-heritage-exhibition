@@ -1,6 +1,6 @@
 <script setup>
-import GameTabs from '@/components/GameTabs.vue'
-import TeaGame from '@/components/TeaGame.vue'
+import GameTabs from '@/components/game/GameTabs.vue'
+import TeaGame from '@/components/game/TeaGame.vue'
 
 const notes = [
   {
