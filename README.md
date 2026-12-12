@@ -68,7 +68,7 @@ pnpm --dir mobile build:h5    # 产出 dist/build/h5
 └─ package.json         展示端依赖与脚本（另在 server/、admin/、mobile/ 各有一个 package.json）
 ```
 
-> 2026-12-12 整理说明：旧版「深度讲解」12 个无引用文件已移到项目外归档目录 `../lingnan-archive-20261212`；`tools/` 下 8 个一次性文案脚本已移入 `tools/one-off/`；4 个包统一迁移到 pnpm 9 并删除 package-lock.json（旧锁文件保留在整理前备份与 Git 历史中）；`server` 补声明 `esbuild`。详见 `docs/整理报告.md`。
+> 2026-12-12 整理说明：旧版「深度讲解」12 个无引用文件已从项目移除（整理方另存归档，不在交付包内）；`tools/` 下 8 个一次性文案脚本已移入 `tools/one-off/`；4 个包统一迁移到 pnpm 9 并删除 package-lock.json（旧锁文件保留在整理前备份与 Git 历史中）；`server` 补声明 `esbuild`。详见 `docs/整理报告.md`。
 
 ## 2026-12 增补（v2）
 
