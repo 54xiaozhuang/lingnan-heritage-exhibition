@@ -1,0 +1,8 @@
+about nav href: /#map
+exhibits href: /#map
+home hero href: /#map
+map back href: /#map
+about-nav: PASS {"path":"/","hash":"#map","scrollY":836,"mapTop":64,"active":["粤  岭南非遗馆  Lingnan Heritage","按地图看展","首页"]}
+exhibits-link: PASS {"path":"/","hash":"#map","scrollY":836,"mapTop":64,"active":["粤  岭南非遗馆  Lingnan Heritage","按地图看展","首页"]}
+home-hero: PASS {"path":"/","hash":"#map","scrollY":836,"mapTop":64,"active":["粤  岭南非遗馆  Lingnan Heritage","按地图看展","首页"]}
+map-back: PASS {"path":"/","hash":"#map","scrollY":836,"mapTop":64,"active":["粤  岭南非遗馆  Lingnan Heritage","按地图看展","首页"]}

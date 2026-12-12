@@ -1,0 +1,8 @@
+菜单按钮: clicked 移动端菜单: {"count":6,"items":["01首页Home","02展品展区Collection","03展陈脉络Context","043D展馆3D Hall","05互动小游戏Stitch","06关于非遗About"],"sw":390,"iw":390}
+1440x900 PASS {"desktopLinks":["首页","展品展区","展陈脉络","3D展馆","互动小游戏","关于非遗"],"desktopCount":6,"rows":1,"sw":1440,"iw":1440,"h":6454}
+1280x800 PASS {"desktopLinks":["首页","展品展区","展陈脉络","3D展馆","互动小游戏","关于非遗"],"desktopCount":6,"rows":1,"sw":1280,"iw":1280,"h":6254}
+1024x768 PASS {"desktopLinks":["首页","展品展区","展陈脉络","3D展馆","互动小游戏","关于非遗"],"desktopCount":6,"rows":1,"sw":1024,"iw":1024,"h":5947}
+768x1024 PASS {"desktopLinks":["首页","展品展区","展陈脉络","3D展馆","互动小游戏","关于非遗"],"desktopCount":6,"rows":1,"sw":768,"iw":768,"h":8674}
+390x844 PASS {"desktopLinks":["首页","展品展区","展陈脉络","3D展馆","互动小游戏","关于非遗"],"desktopCount":6,"rows":1,"sw":390,"iw":390,"h":10447}
+320x568 PASS {"desktopLinks":["首页","展品展区","展陈脉络","3D展馆","互动小游戏","关于非遗"],"desktopCount":6,"rows":1,"sw":320,"iw":320,"h":9834}
+errors: 0

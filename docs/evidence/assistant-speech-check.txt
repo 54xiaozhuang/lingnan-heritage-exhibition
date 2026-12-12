@@ -1,0 +1,17 @@
+语音清单 191 条，落盘 18.30 MB
+缺失文件 0 条
+
+典型问答：
+  粤绣为什么被称为四大名绣？ -> entry-yuexiu-craft
+  粤绣的来源 -> entry-yuexiu-origin
+  粤绣在第几件 -> entry-yuexiu-intro | no-01
+  粤绣和广彩 -> entry-yuexiu-intro | entry-guangcai-intro | fixed-ask
+  醒狮表演有哪些讲究？ -> entry-xingshi-craft
+  枫溪通花瓷特别在哪里？ -> entry-fengxi-tonghua-craft
+  展馆里还有哪些手工艺？ -> entry-collection-intro
+  你好 -> fixed-welcome
+  你是谁 -> fixed-identity
+  谢谢 -> fixed-thanks
+  门票多少钱 -> fixed-fallback
+
+校验通过：语音键与文件一一对应。

@@ -1,0 +1,39 @@
+
+> lingnan-feiyi-exhibition@1.0.0 build
+> vite build
+
+[36mvite v5.4.21 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 634 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                             [39m[1m[2m  0.66 kB[22m[1m[22m[2m │ gzip:   0.57 kB[22m
+[2mdist/[22m[35massets/ExhibitDetailView-BqsHhpm4.css  [39m[1m[2m  0.19 kB[22m[1m[22m[2m │ gzip:   0.12 kB[22m
+[2mdist/[22m[35massets/GameView-BO2Wah6r.css           [39m[1m[2m  0.25 kB[22m[1m[22m[2m │ gzip:   0.16 kB[22m
+[2mdist/[22m[35massets/MapBoard-Do69JJsm.css           [39m[1m[2m  0.65 kB[22m[1m[22m[2m │ gzip:   0.38 kB[22m
+[2mdist/[22m[35massets/Hall3DView-0L5IMKWS.css         [39m[1m[2m  3.89 kB[22m[1m[22m[2m │ gzip:   1.21 kB[22m
+[2mdist/[22m[35massets/TeaGameView-BQMHIvVm.css        [39m[1m[2m 15.88 kB[22m[1m[22m[2m │ gzip:   3.39 kB[22m
+[2mdist/[22m[35massets/index-BZpWyREw.css              [39m[1m[2m 74.99 kB[22m[1m[22m[2m │ gzip:  13.74 kB[22m
+[2mdist/[22m[36massets/NotFoundView-ChuTEhHK.js        [39m[1m[2m  0.76 kB[22m[1m[22m[2m │ gzip:   0.62 kB[22m
+[2mdist/[22m[36massets/MapView-3jgHqlGm.js             [39m[1m[2m  1.38 kB[22m[1m[22m[2m │ gzip:   0.93 kB[22m
+[2mdist/[22m[36massets/GameTabs-B14EE4M8.js            [39m[1m[2m  1.46 kB[22m[1m[22m[2m │ gzip:   0.68 kB[22m
+[2mdist/[22m[36massets/ExhibitCard-p2zmUovX.js         [39m[1m[2m  2.31 kB[22m[1m[22m[2m │ gzip:   1.15 kB[22m
+[2mdist/[22m[36massets/ExhibitImage-BRNQnf5A.js        [39m[1m[2m  2.35 kB[22m[1m[22m[2m │ gzip:   1.11 kB[22m
+[2mdist/[22m[36massets/inheritors-BVtcRBYw.js          [39m[1m[2m  3.15 kB[22m[1m[22m[2m │ gzip:   2.06 kB[22m
+[2mdist/[22m[36massets/timeline-B-ujmg6a.js            [39m[1m[2m  3.58 kB[22m[1m[22m[2m │ gzip:   3.28 kB[22m
+[2mdist/[22m[36massets/ExhibitsView-Di0oU6xf.js        [39m[1m[2m  6.71 kB[22m[1m[22m[2m │ gzip:   3.35 kB[22m
+[2mdist/[22m[36massets/AboutView-B0IfjlyP.js           [39m[1m[2m  7.46 kB[22m[1m[22m[2m │ gzip:   4.48 kB[22m
+[2mdist/[22m[36massets/ContextView-1iX5Q_wg.js         [39m[1m[2m  9.94 kB[22m[1m[22m[2m │ gzip:   4.35 kB[22m
+[2mdist/[22m[36massets/ExhibitDetailView-uITdV9Ez.js   [39m[1m[2m 15.56 kB[22m[1m[22m[2m │ gzip:   5.67 kB[22m
+[2mdist/[22m[36massets/GameView-B7zN2kCv.js            [39m[1m[2m 18.79 kB[22m[1m[22m[2m │ gzip:   8.63 kB[22m
+[2mdist/[22m[36massets/HomeView-B1Sm5acC.js            [39m[1m[2m 18.95 kB[22m[1m[22m[2m │ gzip:   7.53 kB[22m
+[2mdist/[22m[36massets/Hall3DView-BSKHpzzw.js          [39m[1m[2m 33.56 kB[22m[1m[22m[2m │ gzip:  16.29 kB[22m
+[2mdist/[22m[36massets/TeaGameView-CP7AZgVO.js         [39m[1m[2m 35.43 kB[22m[1m[22m[2m │ gzip:  15.62 kB[22m
+[2mdist/[22m[36massets/index-pJXw4QxA.js               [39m[1m[2m199.74 kB[22m[1m[22m[2m │ gzip: 100.49 kB[22m
+[2mdist/[22m[36massets/MapBoard-CCOkJiwF.js            [39m[1m[33m517.68 kB[39m[22m[2m │ gzip: 174.63 kB[22m
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[32m✓ built in 5.16s[39m

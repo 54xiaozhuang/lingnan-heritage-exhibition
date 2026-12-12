@@ -1,0 +1,133 @@
+-- 岭南非遗数字展 · 数据库结构（MySQL 8.0+）
+-- 与 docs/02-数据库设计.md 一致；可重复执行（先清表再建表）
+
+CREATE DATABASE IF NOT EXISTS lingnan_heritage
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+USE lingnan_heritage;
+
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS audit_logs;
+DROP TABLE IF EXISTS favorites;
+DROP TABLE IF EXISTS comments;
+DROP TABLE IF EXISTS exhibit_images;
+DROP TABLE IF EXISTS exhibit_cities;
+DROP TABLE IF EXISTS exhibits;
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS categories;
+DROP TABLE IF EXISTS cities;
+DROP TABLE IF EXISTS zones;
+SET FOREIGN_KEY_CHECKS = 1;
+
+CREATE TABLE zones (
+  id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  code VARCHAR(16) NOT NULL UNIQUE,
+  name VARCHAR(32) NOT NULL,
+  sort SMALLINT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE cities (
+  adcode CHAR(6) PRIMARY KEY,
+  name VARCHAR(32) NOT NULL,
+  short_name VARCHAR(16) NOT NULL,
+  zone_id INT UNSIGNED NOT NULL,
+  lng DECIMAL(9,6) DEFAULT NULL,
+  lat DECIMAL(9,6) DEFAULT NULL,
+  has_label TINYINT(1) NOT NULL DEFAULT 0,
+  CONSTRAINT fk_city_zone FOREIGN KEY (zone_id) REFERENCES zones(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE categories (
+  id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  slug VARCHAR(32) NOT NULL UNIQUE,
+  name VARCHAR(32) NOT NULL,
+  sort SMALLINT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE exhibits (
+  id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  slug VARCHAR(64) NOT NULL UNIQUE,
+  title VARCHAR(64) NOT NULL,
+  category_id INT UNSIGNED NOT NULL,
+  level ENUM('national','provincial') NOT NULL,
+  intro VARCHAR(255) NOT NULL,
+  history TEXT,
+  craft TEXT,
+  region_text VARCHAR(128),
+  cover VARCHAR(255) NOT NULL,
+  sort SMALLINT NOT NULL DEFAULT 0,
+  status TINYINT NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_exhibit_category (category_id),
+  KEY idx_exhibit_status_sort (status, sort),
+  CONSTRAINT fk_exhibit_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE exhibit_cities (
+  exhibit_id INT UNSIGNED NOT NULL,
+  adcode CHAR(6) NOT NULL,
+  role ENUM('primary','secondary') NOT NULL DEFAULT 'primary',
+  sort SMALLINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (exhibit_id, adcode),
+  KEY idx_ec_adcode (adcode),
+  CONSTRAINT fk_ec_exhibit FOREIGN KEY (exhibit_id) REFERENCES exhibits(id) ON DELETE CASCADE,
+  CONSTRAINT fk_ec_city FOREIGN KEY (adcode) REFERENCES cities(adcode) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE exhibit_images (
+  id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  exhibit_id INT UNSIGNED NOT NULL,
+  url VARCHAR(255) NOT NULL,
+  caption VARCHAR(255),
+  source VARCHAR(128),
+  sort SMALLINT NOT NULL DEFAULT 0,
+  KEY idx_image_exhibit (exhibit_id, sort),
+  CONSTRAINT fk_image_exhibit FOREIGN KEY (exhibit_id) REFERENCES exhibits(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE users (
+  id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  username VARCHAR(32) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  nickname VARCHAR(32),
+  role ENUM('user','editor','admin') NOT NULL DEFAULT 'user',
+  status TINYINT NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE comments (
+  id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  exhibit_id INT UNSIGNED NOT NULL,
+  user_id INT UNSIGNED NOT NULL,
+  content VARCHAR(500) NOT NULL,
+  status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  audited_by INT UNSIGNED DEFAULT NULL,
+  audited_at DATETIME DEFAULT NULL,
+  KEY idx_comment_exhibit_status (exhibit_id, status, created_at),
+  CONSTRAINT fk_comment_exhibit FOREIGN KEY (exhibit_id) REFERENCES exhibits(id) ON DELETE CASCADE,
+  CONSTRAINT fk_comment_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_comment_auditor FOREIGN KEY (audited_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE favorites (
+  user_id INT UNSIGNED NOT NULL,
+  exhibit_id INT UNSIGNED NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, exhibit_id),
+  CONSTRAINT fk_fav_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_fav_exhibit FOREIGN KEY (exhibit_id) REFERENCES exhibits(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE audit_logs (
+  id BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  user_id INT UNSIGNED DEFAULT NULL,
+  action VARCHAR(32) NOT NULL,
+  target_type VARCHAR(24) DEFAULT NULL,
+  target_id VARCHAR(32) DEFAULT NULL,
+  detail VARCHAR(255) DEFAULT NULL,
+  ip VARCHAR(45) DEFAULT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_log_action_time (action, created_at),
+  CONSTRAINT fk_log_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -1,0 +1,13 @@
+{
+  "name": "岭南非遗数字展",
+  "appid": "",
+  "description": "岭南非物质文化遗产数字展 · 移动端",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "vueVersion": "3",
+  "h5": {
+    "title": "岭南非遗数字展",
+    "router": { "mode": "hash" }
+  }
+}

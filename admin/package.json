@@ -1,0 +1,22 @@
+{
+  "name": "lingnan-heritage-admin",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "岭南非遗数字展 · PC 管理端（Vue 3 + Element Plus）",
+  "scripts": {
+    "dev": "vite --port 5174",
+    "build": "vite build",
+    "preview": "vite preview --port 4174"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "element-plus": "^2.9.1",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "vite": "^5.4.11"
+  }
+}

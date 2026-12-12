@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.tmp/
+server/node_modules/
+server/.tmp/
+server/logs/
+server/uploads/
+server/.env
+*.log
+.DS_Store

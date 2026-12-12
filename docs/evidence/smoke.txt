@@ -1,0 +1,10 @@
+/	物以载道	imgs=56	broken=0	canvas=1	iframe=false	ai=true	overflow=false	errors=0
+/exhibits	四十六件展品，十条手艺谱系	imgs=48	broken=0	canvas=0	iframe=false	ai=true	overflow=false	errors=0
+/exhibits/yuexiu	粤绣	imgs=6	broken=0	canvas=0	iframe=false	ai=true	overflow=false	errors=0
+/context	展陈脉络	imgs=2	broken=0	canvas=0	iframe=false	ai=true	overflow=false	errors=0
+/map	广东省非遗地图	imgs=47	broken=0	canvas=1	iframe=false	ai=true	overflow=false	errors=0
+/hall-3d	3D 展馆 · 岭南非遗展厅	imgs=1	broken=0	canvas=0	iframe=true	ai=false	overflow=false	errors=0
+/stitch	在绣绷上，落一针	imgs=1	broken=0	canvas=0	iframe=false	ai=true	overflow=false	errors=0
+/tea	生一炉火，泡一巡茶	imgs=1	broken=0	canvas=0	iframe=false	ai=true	overflow=false	errors=0
+/about	何为非物质文化遗产	imgs=1	broken=0	canvas=0	iframe=false	ai=true	overflow=false	errors=0
+/nope-404	此页不在展线之内	imgs=1	broken=0	canvas=0	iframe=false	ai=true	overflow=false	errors=0

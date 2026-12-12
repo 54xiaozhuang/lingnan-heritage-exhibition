@@ -1,0 +1,41 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": { "navigationBarTitleText": "岭南非遗数字展" }
+    },
+    {
+      "path": "pages/list/list",
+      "style": {
+        "navigationBarTitleText": "展品展区",
+        "enablePullDownRefresh": true,
+        "onReachBottomDistance": 80
+      }
+    },
+    {
+      "path": "pages/detail/detail",
+      "style": { "navigationBarTitleText": "展品详情" }
+    },
+    {
+      "path": "pages/mine/mine",
+      "style": { "navigationBarTitleText": "我的" }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "岭南非遗数字展",
+    "navigationBarBackgroundColor": "#1b211f",
+    "backgroundColor": "#f4f4f2"
+  },
+  "tabBar": {
+    "color": "#8d8a80",
+    "selectedColor": "#a81418",
+    "backgroundColor": "#fbfaf7",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "首页" },
+      { "pagePath": "pages/list/list", "text": "展品" },
+      { "pagePath": "pages/mine/mine", "text": "我的" }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+total 46
+广州 主 10 副 1 共 11 yuexiu,guangcai,huishu,lvandiao,yueju,guangzhou-yudiao,guangshi-jiaju,guangdong-music,yuequ,wuyang-chuanshuo
+韶关 主 1 副 0 共 1 zhuji-xiang
+深圳 主 1 副 0 共 1 shatoujiao-yudeng
+珠海 主 1 副 0 共 1 doumen-hunjia
+汕头 主 1 副 1 共 2 chaoju
+佛山 主 6 副 2 共 8 foshan-jianzhi,xiangyunsha,xingshi,foshan-nianhua,longzhou-shouchang,yongchun
+江门 主 3 副 1 共 4 xinhui-kuiyi,xinhui-chenpi,cailifo
+湛江 主 2 副 1 共 3 leizhou-shigou,leizhou-ge
+茂名 主 1 副 0 共 1 gaozhou-muou
+肇庆 主 1 副 0 共 1 duanyan
+惠州 主 1 副 0 共 1 huidong-yuge
+梅州 主 1 副 0 共 1 meizhou-shange
+汕尾 主 1 副 0 共 1 zhengzixi
+河源 主 1 副 0 共 1 huachao-xi
+阳江 主 1 副 0 共 1 yangjiang-lacquer
+清远 主 1 副 0 共 1 shuagedang
+东莞 主 3 副 0 共 3 qianjiaodeng,muyuge,sailongzhou
+中山 主 1 副 0 共 1 zuilong
+潮州 主 7 副 2 共 9 chaozhou-mudiao,chaozhou-tea,fengxi-tonghua,chaozhou-qianci,dawu-nisu,chaozhou-chousha,chaozhou-music
+揭阳 主 1 副 0 共 1 yingge
+云浮 主 1 副 0 共 1 luoding-yufu

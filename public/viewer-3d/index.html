@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>展品 · 3D 预览</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <style>
+    :root { color-scheme: light; }
+    html, body { margin: 0; height: 100%; background: #e3ddd1; overflow: hidden; }
+    #stage { position: absolute; inset: 0; overflow: hidden; }
+    #stage canvas { display: block; width: 100%; height: 100%; }
+    .veil {
+      position: absolute; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(120% 90% at 50% 30%, rgba(255, 255, 255, 0.16), rgba(227, 221, 209, 0) 62%),
+        radial-gradient(90% 70% at 50% 108%, rgba(122, 105, 83, 0.18), rgba(227, 221, 209, 0) 58%);
+    }
+    .hint {
+      position: absolute; left: 0; right: 0; bottom: 12px; text-align: center;
+      font: 10px/1.6 "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
+      letter-spacing: 0.18em; color: rgba(74, 63, 48, 0.52);
+      pointer-events: none; transition: opacity 0.6s ease;
+    }
+    .hint.is-out { opacity: 0; }
+    .loading {
+      position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px;
+      font: 11px/1.8 "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
+      letter-spacing: 0.18em; color: rgba(74, 63, 48, 0.68);
+      background: #e3ddd1; transition: opacity 0.55s ease;
+    }
+    .loading.is-out { opacity: 0; pointer-events: none; }
+    .loading i { display: block; width: 140px; height: 1px; background: rgba(35, 36, 31, 0.16); }
+    .loading i b { display: block; height: 100%; width: 0; background: rgba(150, 112, 79, 0.78); transition: width 0.25s ease; }
+    .loading.err { color: #9c4f43; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div class="veil"></div>
+  <div class="hint" id="hint">拖拽旋转</div>
+  <div class="loading" id="loading">
+    <span id="loadText">载入三维模型…</span>
+    <i><b id="bar"></b></i>
+  </div>
+
+  <script type="module">
+    const THREE_VERSION = '0.170.0'
+    const CDN_LIST = [
+      { name: 'jsDelivr', base: `https://cdn.jsdelivr.net/npm/three@${THREE_VERSION}/` },
+      { name: 'unpkg', base: `https://unpkg.com/three@${THREE_VERSION}/` },
+      { name: 'npmmirror', base: `https://registry.npmmirror.com/three/${THREE_VERSION}/files/` }
+    ]
+    const params = new URLSearchParams(location.search)
+    // 通用三维预览：?model=../models/xxx.glb&yaw=0&el=9&name=展品名
+    // 影像立牌模式：?mode=plate&image=../images/xxx.jpg&name=展品名（无 GLB 时使用）
+    const MODE = params.get('mode') === 'plate' ? 'plate' : 'model'
+    const IMAGE_URL = params.get('image') || ''
+    const MODEL_URL = params.get('model') || '../models/foshan-lion-head.glb'
+    const MODEL_NAME = params.get('name') || '醒狮狮头'
+    const yawOverride = params.has('yaw') ? Number(params.get('yaw')) : null
+    const DEFAULT_YAW = 0
+    const ELEVATION = params.has('el') ? Number(params.get('el')) : 9
+    const PAD = params.has('pad') ? Number(params.get('pad')) : 1.14
+    const EXPOSURE = params.has('exp') ? Number(params.get('exp')) : 1.06
+    const ENV = params.has('env') ? Number(params.get('env')) : 0.85
+
+    const loadingEl = document.getElementById('loading')
+    const loadTextEl = document.getElementById('loadText')
+    loadTextEl.textContent = `载入${MODEL_NAME}…`
+    const barEl = document.getElementById('bar')
+    const hintEl = document.getElementById('hint')
+
+    function fail(message) {
+      loadingEl.classList.add('err')
+      loadTextEl.textContent = message
+    }
+
+    function injectImportMap(base) {
+      const s = document.createElement('script')
+      s.type = 'importmap'
+      s.textContent = JSON.stringify({
+        imports: {
+          three: base + 'build/three.module.js',
+          'three/addons/': base + 'examples/jsm/'
+        }
+      })
+      document.head.appendChild(s)
+    }
+
+    async function loadLibs() {
+      for (const cdn of CDN_LIST) {
+        try {
+          const res = await fetch(cdn.base + 'build/three.module.js', { method: 'HEAD', cache: 'no-store' })
+          if (!res.ok) continue
+        } catch {
+          continue
+        }
+        injectImportMap(cdn.base)
+        const THREE = await import('three')
+        const { OrbitControls } = await import('three/addons/controls/OrbitControls.js')
+        const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js')
+        const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js')
+        return { THREE, OrbitControls, RoomEnvironment, GLTFLoader, cdn: cdn.name }
+      }
+      throw new Error('Three.js CDN 均不可达')
+    }
+
+    function radialTexture(THREE, stops) {
+      const size = 256
+      const canvas = document.createElement('canvas')
+      canvas.width = size
+      canvas.height = size
+      const ctx = canvas.getContext('2d')
+      const g = ctx.createRadialGradient(size / 2, size / 2, size * 0.04, size / 2, size / 2, size * 0.5)
+      for (const [at, color] of stops) g.addColorStop(at, color)
+      ctx.fillStyle = g
+      ctx.fillRect(0, 0, size, size)
+      const tex = new THREE.CanvasTexture(canvas)
+      tex.colorSpace = THREE.SRGBColorSpace
+      return tex
+    }
+
+    /* 影像立牌：没有 GLB 低模时，用展品高清影像做一块可旋转的三维展牌 */
+    async function buildPlate(THREE, renderer, url, name) {
+      if (!url) throw new Error('缺少 image 参数')
+      const map = await new THREE.TextureLoader().loadAsync(url)
+      map.colorSpace = THREE.SRGBColorSpace
+      map.anisotropy = renderer.capabilities.getMaxAnisotropy()
+      const img = map.image || {}
+      const aspect = img.width && img.height ? img.width / img.height : 0.8
+      const panelH = 1.0
+      const panelW = Math.max(0.52, Math.min(0.92, panelH * aspect))
+
+      const group = new THREE.Group()
+      group.name = name || 'plate'
+
+      // 展台底座
+      const plinth = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.3, 0.34, 0.1, 48),
+        new THREE.MeshStandardMaterial({ color: 0x2a2521, roughness: 0.82, metalness: 0.08 })
+      )
+      plinth.position.y = 0.05
+      group.add(plinth)
+
+      // 深色画框（略微外扩，形成厚度）
+      const frame = new THREE.Mesh(
+        new THREE.BoxGeometry(panelW + 0.07, panelH + 0.07, 0.042),
+        new THREE.MeshStandardMaterial({ color: 0x40372c, roughness: 0.5, metalness: 0.35 })
+      )
+      frame.position.y = 0.12 + panelH / 2 + 0.01
+      group.add(frame)
+
+      // 影像面（贴在画框正面）
+      const photo = new THREE.Mesh(
+        new THREE.PlaneGeometry(panelW, panelH),
+        new THREE.MeshStandardMaterial({ map, roughness: 0.88, metalness: 0.02 })
+      )
+      photo.position.set(0, 0.12 + panelH / 2 + 0.01, 0.024)
+      group.add(photo)
+
+      // 底座与画框之间的细柱
+      const post = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.035, 0.045, 0.12, 24),
+        new THREE.MeshStandardMaterial({ color: 0x2f2a24, roughness: 0.6, metalness: 0.3 })
+      )
+      post.position.y = 0.11
+      group.add(post)
+
+      return group
+    }
+
+    async function main() {
+      let lib
+      try {
+        lib = await loadLibs()
+      } catch (e) {
+        fail(`3D 依赖加载失败：${e.message}`)
+        return
+      }
+      const { THREE, OrbitControls, RoomEnvironment, GLTFLoader } = lib
+
+      const stage = document.getElementById('stage')
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' })
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+      renderer.setSize(stage.clientWidth || 1, stage.clientHeight || 1, false)
+      renderer.outputColorSpace = THREE.SRGBColorSpace
+      renderer.toneMapping = THREE.NeutralToneMapping
+      renderer.toneMappingExposure = EXPOSURE
+      renderer.shadowMap.enabled = true
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap
+      stage.appendChild(renderer.domElement)
+
+      const scene = new THREE.Scene()
+      scene.background = new THREE.Color(0xe3ddd1)
+
+      const pmrem = new THREE.PMREMGenerator(renderer)
+      const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04)
+      scene.environment = envRT.texture
+      if ('environmentIntensity' in scene) scene.environmentIntensity = ENV
+
+      const hemi = new THREE.HemisphereLight(0xc8d8d2, 0x2a241e, 0.35)
+      scene.add(hemi)
+
+      const key = new THREE.DirectionalLight(0xffe8cd, 2.6)
+      key.position.set(2.4, 3.6, 2.9)
+      key.castShadow = true
+      key.shadow.mapSize.set(1024, 1024)
+      key.shadow.bias = -0.0012
+      key.shadow.normalBias = 0.02
+      scene.add(key)
+
+      const rim = new THREE.DirectionalLight(0x9ad2c6, 1.9)
+      rim.position.set(-2.8, 2.0, -2.6)
+      scene.add(rim)
+
+      const fill = new THREE.DirectionalLight(0xf2f6f4, 0.45)
+      fill.position.set(-1.6, 0.8, 3.0)
+      scene.add(fill)
+
+      const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 60)
+
+      /* 载入展品：GLB 低模，或影像立牌 */
+      let object
+      try {
+        if (MODE === 'plate') {
+          loadTextEl.textContent = `装裱${MODEL_NAME}三维展牌…`
+          object = await buildPlate(THREE, renderer, IMAGE_URL, MODEL_NAME)
+          barEl.style.width = '100%'
+        } else {
+          const gltf = await new GLTFLoader().loadAsync(MODEL_URL, (ev) => {
+            if (!ev.total) return
+            barEl.style.width = `${Math.min(100, (ev.loaded / ev.total) * 100).toFixed(0)}%`
+          })
+          object = gltf.scene
+        }
+      } catch (e) {
+        fail(`${MODE === 'plate' ? '影像载入失败' : '模型载入失败'}：${e.message}`)
+        return
+      }
+      barEl.style.width = '100%'
+      loadingEl.classList.add('is-out')
+
+      object.traverse((o) => {
+        if (!o.isMesh) return
+        o.castShadow = true
+        o.receiveShadow = false
+        const mats = Array.isArray(o.material) ? o.material : [o.material]
+        for (const m of mats) {
+          if (!m) continue
+          if ('envMapIntensity' in m) m.envMapIntensity = 1.05
+          m.needsUpdate = true
+        }
+      })
+      object.rotation.y = ((yawOverride ?? DEFAULT_YAW) * Math.PI) / 180
+      object.updateMatrixWorld(true)
+
+      const rawBox = new THREE.Box3().setFromObject(object)
+      const size = rawBox.getSize(new THREE.Vector3())
+      const center = rawBox.getCenter(new THREE.Vector3())
+      object.position.sub(center)
+      object.position.y += size.y / 2 + 0.001
+      object.updateMatrixWorld(true)
+      scene.add(object)
+
+      // 落地后的包围盒：底面贴 y=0，取景与地面尺寸都以它为准
+      const box = new THREE.Box3().setFromObject(object)
+      const maxDim = Math.max(size.x, size.y, size.z)
+      const groundY = 0
+
+      /* 阴影相机跟着模型尺寸走：小件（瓷碗 26 cm）也能投出干净的接触阴影 */
+      const shadowCam = key.shadow.camera
+      const shadowHalf = maxDim * 0.95
+      shadowCam.left = -shadowHalf
+      shadowCam.right = shadowHalf
+      shadowCam.top = shadowHalf
+      shadowCam.bottom = -shadowHalf
+      shadowCam.near = 0.01
+      shadowCam.far = key.position.length() * 4
+      shadowCam.updateProjectionMatrix()
+
+      /* 地面光池 + 接触阴影 */
+      const poolTex = radialTexture(THREE, [
+        [0, 'rgba(138,119,92,0.34)'],
+        [0.42, 'rgba(138,119,92,0.18)'],
+        [0.78, 'rgba(138,119,92,0.06)'],
+        [1, 'rgba(227,221,209,0)']
+      ])
+      const pool = new THREE.Mesh(
+        new THREE.PlaneGeometry(maxDim * 4.4, maxDim * 4.4),
+        new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false })
+      )
+      pool.name = 'pool'
+      pool.rotation.x = -Math.PI / 2
+      pool.position.y = groundY - 0.002
+      scene.add(pool)
+
+      const blobTex = radialTexture(THREE, [
+        [0, 'rgba(72,60,46,0.30)'],
+        [0.45, 'rgba(72,60,46,0.13)'],
+        [1, 'rgba(72,60,46,0)']
+      ])
+      const blob = new THREE.Mesh(
+        new THREE.PlaneGeometry(maxDim * 1.25, maxDim * 1.25),
+        new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })
+      )
+      blob.name = 'blob'
+      blob.rotation.x = -Math.PI / 2
+      blob.position.y = groundY + 0.001
+      scene.add(blob)
+
+      /* 相机：3/4 视角。按最大边长和较小的那个视场角定距离，横竖都不会切边 */
+      camera.aspect = Math.max(stage.clientWidth || 1, 1) / Math.max(stage.clientHeight || 1, 1)
+      camera.updateProjectionMatrix()
+      const focusY = size.y * 0.5
+      const vHalf = (camera.fov * Math.PI) / 360
+      const hHalf = Math.atan(Math.tan(vHalf) * camera.aspect)
+      const dist = ((maxDim / 2) / Math.tan(Math.min(vHalf, hHalf))) * PAD
+      const az = (24 * Math.PI) / 180
+      const el = (ELEVATION * Math.PI) / 180
+      camera.position.set(
+        Math.sin(az) * Math.cos(el) * dist,
+        focusY + Math.sin(el) * dist,
+        Math.cos(az) * Math.cos(el) * dist
+      )
+
+      const controls = new OrbitControls(camera, renderer.domElement)
+      controls.target.set(0, focusY, 0)
+      controls.enableDamping = true
+      controls.dampingFactor = 0.08
+      controls.enablePan = false
+      controls.enableZoom = false
+      controls.minPolarAngle = (42 * Math.PI) / 180
+      controls.maxPolarAngle = (96 * Math.PI) / 180
+      controls.autoRotate = yawOverride === null
+      controls.autoRotateSpeed = 0.55
+      controls.update()
+
+      let idleTimer = 0
+      controls.addEventListener('start', () => {
+        controls.autoRotate = false
+        window.clearTimeout(idleTimer)
+        hintEl.classList.add('is-out')
+      })
+      controls.addEventListener('end', () => {
+        if (yawOverride !== null) return
+        idleTimer = window.setTimeout(() => { controls.autoRotate = true }, 5200)
+      })
+
+      const resize = () => {
+        const w = Math.max(stage.clientWidth || 1, 1)
+        const h = Math.max(stage.clientHeight || 1, 1)
+        renderer.setSize(w, h, false)
+        camera.aspect = w / h
+        camera.updateProjectionMatrix()
+      }
+      resize()
+      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(stage)
+      else window.addEventListener('resize', resize)
+
+      renderer.setAnimationLoop(() => {
+        controls.update()
+        renderer.render(scene, camera)
+      })
+
+      window.__lionViewer = { renderer, scene, camera, controls, object }
+    }
+
+    main()
+  </script>
+</body>
+</html>

@@ -1,0 +1,2026 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>岭南非遗展厅 · Three.js</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<style>
+  :root {
+    --ink: #2a241e;
+    --paper: #e9e1d3;
+    --bean: #a65f52;
+    --cyan: #6f8487;
+  }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1815; }
+  body { font-family: "Songti SC", "STSong", "SimSun", "PingFang SC", "Microsoft YaHei", serif; color: var(--paper); }
+  #stage { position: fixed; inset: 0; }
+  #stage canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
+
+  /* 加载遮罩 */
+  #loading {
+    position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 18px;
+    background: radial-gradient(circle at 50% 40%, #2b2520, #171412);
+    transition: opacity .8s ease;
+  }
+  #loading.hide { opacity: 0; pointer-events: none; }
+  #loading h1 { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: .5em; text-indent: .5em; color: #eadfcd; }
+  #loading .sub { font-size: 12px; letter-spacing: .3em; color: #9a9080; }
+  #bar { width: 240px; height: 2px; background: rgba(233, 225, 211, .16); }
+  #bar i { display: block; height: 100%; width: 0%; background: var(--bean); transition: width .25s ease; }
+  #loadText { font-size: 12px; color: #9a9080; letter-spacing: .1em; min-height: 1.2em; }
+  #loadText.err { color: #d98d7c; max-width: 70vw; text-align: center; line-height: 1.8; }
+
+  /* 左上角漫游提示 */
+  #hint {
+    position: fixed; left: 16px; top: 14px; z-index: 10; pointer-events: none;
+    padding: 10px 14px; font-size: 12px; line-height: 1.9; letter-spacing: .06em;
+    color: #e4dccd; background: rgba(30, 26, 22, .5); border-left: 2px solid var(--bean);
+    backdrop-filter: blur(3px);
+  }
+  #hint b { display: block; font-weight: 500; color: #f0e7d8; letter-spacing: .2em; margin-bottom: 2px; }
+  @media (max-width: 640px) {
+    #hint { left: 10px; top: 10px; padding: 7px 10px; font-size: 10.5px; line-height: 1.75; }
+    #hint .more { display: none; }
+  }
+
+  /* 现在点击展台会弹出详情窗口，旧的原位提示框已不再使用 */
+
+  /* ============ 展品详情弹窗（左三维 / 右文字） ============ */
+  #detail {
+    position: fixed; inset: 0; z-index: 40; display: none;
+    align-items: center; justify-content: center;
+    padding: clamp(10px, 3vh, 36px);
+    background: rgba(42, 36, 29, .62);
+    -webkit-backdrop-filter: blur(9px) saturate(.85);
+    backdrop-filter: blur(9px) saturate(.85);
+  }
+  #detail.open { display: flex; }
+  .detail-panel {
+    position: relative;
+    width: min(1120px, 95vw);
+    height: min(720px, 90vh);
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+    background: #f3ede2;
+    color: #2a241e;
+    border: 1px solid rgba(255, 255, 255, .14);
+    box-shadow: 0 42px 100px rgba(0, 0, 0, .58);
+    overflow: hidden;
+    animation: detailIn .34s cubic-bezier(.2, .7, .3, 1);
+  }
+  @keyframes detailIn {
+    from { opacity: 0; transform: translateY(12px) scale(.985); }
+    to { opacity: 1; transform: none; }
+  }
+  .detail-stage { position: relative; background: #e3ddd1; min-height: 260px; overflow: hidden; }
+  .detail-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .detail-stage img {
+    position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box;
+    padding: 52px clamp(18px, 4%, 44px) 28px; object-fit: contain; background: #e3ddd1;
+  }
+  .detail-stage::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(227,221,209,0) 22%, rgba(227,221,209,0) 72%, rgba(105,90,70,.16));
+  }
+  .detail-badge {
+    position: absolute; left: 16px; top: 16px; z-index: 2; pointer-events: none;
+    padding: 7px 10px; font-size: 10px; letter-spacing: .16em;
+    color: rgba(55, 46, 35, .78);
+    border: 1px solid rgba(55, 46, 35, .2);
+    background: rgba(249, 245, 236, .62);
+    backdrop-filter: blur(3px);
+  }
+  .detail-body {
+    position: relative; overflow-y: auto; padding: 34px 36px 30px;
+    scrollbar-width: thin; scrollbar-color: rgba(42,36,30,.24) transparent;
+  }
+  .detail-body::-webkit-scrollbar { width: 7px; }
+  .detail-body::-webkit-scrollbar-thumb { background: rgba(42,36,30,.22); border-radius: 4px; }
+  #detailClose {
+    position: absolute; right: 14px; top: 12px; z-index: 5;
+    width: 34px; height: 34px; display: grid; place-content: center;
+    border: 1px solid rgba(42, 36, 30, .22); background: rgba(246, 242, 233, .9);
+    color: #4a4238; cursor: pointer; transition: .25s;
+  }
+  #detailClose:hover { border-color: var(--bean); color: #9c4f43; background: #fff; }
+  #detailClose svg { pointer-events: none; }
+  .d-eyebrow { margin: 0; font-size: 10px; letter-spacing: .2em; color: #8d7f6c; }
+  .d-title { margin: 10px 0 0; font-size: 34px; line-height: 1.18; letter-spacing: .05em; font-weight: 500; color: #23201b; }
+  .d-roman { margin: 9px 0 0; font-size: 10.5px; letter-spacing: .2em; color: #8d7f6c; }
+  .d-meta {
+    margin: 22px 0 0; padding: 16px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px;
+    border-top: 1px solid rgba(42,36,30,.12); border-bottom: 1px solid rgba(42,36,30,.12);
+  }
+  .d-meta div { min-width: 0; }
+  .d-meta dt { font-size: 10px; letter-spacing: .16em; color: #8d7f6c; }
+  .d-meta dd { margin: 5px 0 0; font-size: 12px; line-height: 1.65; color: #3a332b; }
+  .d-intro { margin: 22px 0 0; font-size: 15px; line-height: 1.95; letter-spacing: .01em; color: #3c342b; }
+  .d-sec { margin-top: 24px; }
+  .d-sec h3 { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 500; letter-spacing: .16em; color: #3a332b; }
+  .d-sec h3 span { font-size: 10px; color: var(--bean); }
+  .d-sec h3::after { content: ""; flex: 1; height: 1px; background: rgba(42,36,30,.12); }
+  .d-sec p { margin: 10px 0 0; font-size: 12.5px; line-height: 1.95; color: #514739; }
+  .d-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .d-tags i { font-style: normal; padding: 5px 9px; font-size: 10px; letter-spacing: .1em; color: #6b5e4d; border: 1px solid rgba(42,36,30,.14); background: rgba(255,255,255,.4); }
+  .d-footer { margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(42,36,30,.12); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .d-link { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .12em; color: #9c4f43; text-decoration: none; border-bottom: 1px solid rgba(156,79,67,.35); padding-bottom: 3px; }
+  .d-link:hover { color: #7d3c31; }
+  .d-note { font-size: 9.5px; line-height: 1.75; color: #93866f; }
+  @media (max-width: 880px) {
+    .detail-panel { grid-template-columns: 1fr; grid-template-rows: minmax(200px, 36vh) 1fr; height: min(92vh, 940px); }
+    .detail-body { padding: 24px 22px 26px; }
+    .d-title { font-size: 27px; }
+    .detail-stage img { padding: 44px 16px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stage"></div>
+
+<div id="hint">
+  <b>漫游提示</b>
+  <span class="more">
+    左键拖拽 / 单指 · 上拖抬头看展<br>
+    滚轮 · 沿视线前后走<br>
+  </span>
+  点一下画面 · WASD / 方向键移动（Shift 加速）<br>
+  点击展品 / 挂画 · 打开详情，小粤同步讲解
+</div>
+
+<!-- 展品详情：左三维预览 / 右文字说明 -->
+<div id="detail" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="detail-panel">
+    <button id="detailClose" type="button" aria-label="关闭展品详情">
+      <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
+        <path d="M1 1l11 11M12 1 1 12" stroke="currentColor" stroke-width="1" stroke-linecap="square" />
+      </svg>
+    </button>
+    <div class="detail-stage">
+      <iframe id="detailViewer" title="展品三维预览" loading="lazy" allow="fullscreen"></iframe>
+      <img id="detailPhoto" alt="" style="display: none" />
+      <span class="detail-badge" id="detailBadge">3D 低模</span>
+    </div>
+    <div class="detail-body" id="detailBody"></div>
+  </div>
+</div>
+
+<div id="loading">
+  <h1>岭南非遗展厅</h1>
+  <div class="sub">LINGNAN INTANGIBLE HERITAGE HALL</div>
+  <div id="bar"><i></i></div>
+  <div id="loadText">正在准备…</div>
+</div>
+
+<script src="./exhibits-data.js"></script>
+<script type="module">
+/* =====================================================================================
+ * 岭南非遗展厅 —— 原生 Three.js 室内场景（单文件，可直接双击打开）
+ *
+ * 代码分层（自下而上）：
+ *   0. 依赖加载      loadThreeLibs()      ESModule + CDN 回退
+ *   1. 配置          CONFIG              尺寸 / 颜色 / 灯光 / 展品位
+ *   2. 资源释放      Disposer            统一登记几何体、材质、贴图、渲染目标
+ *   3. 资源加载      ResourceLoader      懒加载 + 进度 + 加载完成回调
+ *   4. 贴图          createTextures()    程序化贴图（水磨石 / 青砖 / 蚝壳 / 木纹 …）
+ *   5. 场景物体      createHall()        展厅、满洲窗、趟栊门、木雕花格、陶瓷、展台
+ *   6. 渲染器/相机   createRenderer() / createCamera()
+ *   7. 光照          createLights()
+ *   8. 后期          createPost()        环境遮挡（GTAO）
+ *   9. 控制器        createControls()    第一人称视角（拖拽转头 / 滚轮前后）
+ *  10. 交互          createInteraction() 点击展台提示
+ *  11. 导出          createExporter()    2K / 4K 离屏渲染导出
+ *  12. 展品装载      loadExhibit()       【自备 GLB / FBX 模型加载入口】
+ *  13. 启动与销毁    main() / dispose()
+ * ===================================================================================== */
+
+/* ---------- 0. 依赖加载：ESModule 动态加载，CDN 不可用时自动回退 ---------- */
+const THREE_VERSION = '0.170.0';
+const CDN_LIST = [
+  { name: 'jsDelivr',  base: `https://cdn.jsdelivr.net/npm/three@${THREE_VERSION}/` },
+  { name: 'unpkg',     base: `https://unpkg.com/three@${THREE_VERSION}/` },
+  { name: 'npmmirror', base: `https://registry.npmmirror.com/three/${THREE_VERSION}/files/` }
+];
+
+/** 注入 importmap（必须在任何模块加载之前完成，因此先探测可用 CDN，再只注入一次） */
+function injectImportMap(base) {
+  const s = document.createElement('script');
+  s.type = 'importmap';
+  s.textContent = JSON.stringify({
+    imports: {
+      'three': base + 'build/three.module.js',
+      'three/addons/': base + 'examples/jsm/'
+    }
+  });
+  document.head.appendChild(s);
+}
+
+async function pickReachableCDN() {
+  for (const cdn of CDN_LIST) {
+    try {
+      const res = await fetch(cdn.base + 'build/three.module.js', { method: 'HEAD', cache: 'no-store' });
+      if (res.ok) return cdn;
+    } catch (e) { /* 当前 CDN 不可达，尝试下一个 */ }
+  }
+  throw new Error('无法访问 Three.js CDN（jsDelivr / unpkg / npmmirror 均不可达）');
+}
+
+async function loadThreeLibs() {
+  const cdn = await pickReachableCDN();
+  injectImportMap(cdn.base);
+  const THREE = await import('three');
+  const { EffectComposer } = await import('three/addons/postprocessing/EffectComposer.js');
+  const { RenderPass } = await import('three/addons/postprocessing/RenderPass.js');
+  const { GTAOPass } = await import('three/addons/postprocessing/GTAOPass.js');
+  const { OutputPass } = await import('three/addons/postprocessing/OutputPass.js');
+  return { THREE, EffectComposer, RenderPass, GTAOPass, OutputPass, cdnName: cdn.name };
+}
+
+/* ---------- 1. 配置：改这里即可调整尺寸、颜色、灯光 ---------- */
+const CONFIG = {
+  // 展厅内部净尺寸（米）：x 为面宽，z 为进深，入口在 +z 一侧
+  room: { width: 18, depth: 12, height: 5 },
+
+  // 相机：默认站在入口处看向展厅内部
+  camera: {
+    fov: 55, near: 0.1, far: 90,
+    start: [0, 1.65, 5.1],     // 入口内侧人眼高度
+    target: [0, 1.95, -0.6]    // 轻微抬头看向后墙挂画，避免一进门只看地面
+  },
+
+  // 配色：原木、灰砖、豆沙红、青灰
+  colors: {
+    woodLight: 0xd8b98c,   // 展台浅原木
+    woodMid:   0x9a6a45,   // 木雕花格
+    woodDark:  0x4b3626,   // 底座 / 门框 / 窗框
+    plaster:   0xdcd8cf,   // 浅灰素墙
+    beanRed:   0xa65f52,   // 豆沙红
+    cyanGrey:  0x6f8487,   // 青灰
+    amber:     0xc9a56b,   // 满洲窗琥珀色（压低饱和）
+    sage:      0x93a593,   // 满洲窗浅绿
+    ivory:     0xe8e2d3,   // 满洲窗素白
+    bronze:    0x7b6247    // 展台铭牌
+  },
+
+  // 灯光：数值可直接修改（颜色为 0xRRGGBB）
+  light: {
+    exposure: 1.0,
+    ambientColor: 0xfff0dc, ambientIntensity: 0.38,                       // 环境光：偏暖
+    hemiSky: 0xfff3e0, hemiGround: 0x8d7f6c, hemiIntensity: 0.88,         // 半球光：模拟天顶与地面反射
+    spotColor: 0xffe7c6, spotIntensity: 95, spotAngle: 0.42,              // 展台重点射灯
+    spotPenumbra: 0.6, spotDistance: 11, spotHeight: 4.55,
+    washColor: 0xffe2b8, washIntensity: 20, washDistance: 15,             // 角落洗墙补光（无阴影）
+    shadowMapSize: 1024, shadowBias: -0.0004, shadowRadius: 4, shadowBlur: 2
+  },
+
+  // 展台尺寸（米）
+  booth: { size: 0.84, baseH: 0.12, bodyH: 0.78, topH: 0.05 },
+
+  // 展品位：pos 为展台中心 [x, z]；name / desc 即点击展台时显示的提示文字；sub 为展签副标题
+  // 只保留已上传三维模型的四件展品（醒狮 / 广彩瓷 / 潮州木雕 / 端砚）
+  slots: [
+    { id: 'slot-03', name: '醒狮', sub: '传统舞蹈 · 佛山', pos: [-2.8, -2.1], desc: '醒狮合武术、舞蹈与锣鼓于一体，是岭南节庆的醒神一笔。' },
+    { id: 'slot-04', name: '广彩瓷', sub: '传统技艺 · 广州', pos: [ 2.8, -2.1], desc: '广彩在素白瓷上描金敷彩，是海上丝路的外销名品。' },
+    { id: 'slot-05', name: '潮州木雕', sub: '传统美术 · 潮州', pos: [ 2.8,  1.9], desc: '潮州木雕多层镂通、髹漆贴金，方寸间能容亭台人物。' },
+    { id: 'slot-07', name: '端砚', sub: '传统技艺 · 肇庆', pos: [-2.8,  1.9], desc: '端砚石质温润，贮水不涸、发墨如油。' }
+  ],
+
+  // 小粤讲解：只由点击触发（点展台或墙上画框），不再按相机距离自动讲解
+  guide: { interval: 260 },
+
+  // 墙上陈列：除 4 件有三维模型的展品外，其余 42 件以「挂画 + 展签」挂满四面墙
+  // 挂位由 tools/build_hall_walls.mjs 生成到 exhibits-data.js，wall 决定所属墙面
+  wall: {
+    frameW: 0.7, frameH: 0.875, y: 2.15,
+    items: window.HALL_WALL_FRAMES || []
+  },
+
+  // 环境遮挡
+  ao: { enabled: true, radius: 0.45, intensity: 1.0 },
+
+  // 漫游限制：第一人称走动时相机离墙的最小余量
+  roam: { margin: 0.45 }
+};
+
+/* ---------- 2. 资源释放：所有 GPU 资源统一登记，销毁时一次性释放 ---------- */
+class Disposer {
+  constructor() { this.items = new Set(); }
+  /** 登记任意带 dispose() 的对象：几何体 / 材质 / 贴图 / 渲染目标 / 控制器 */
+  track(obj) { if (obj && typeof obj.dispose === 'function') this.items.add(obj); return obj; }
+  /** 递归登记一棵物体树上的几何体、材质及其贴图 */
+  trackTree(root) {
+    root.traverse((o) => {
+      if (o.geometry) this.track(o.geometry);
+      const mats = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+      for (const m of mats) {
+        this.track(m);
+        for (const key in m) {
+          const v = m[key];
+          if (v && v.isTexture) this.track(v);
+        }
+      }
+    });
+    return root;
+  }
+  /** 释放全部已登记资源（按登记的逆序释放：先贴图/材质/几何体，最后才是渲染器） */
+  release() {
+    for (const item of [...this.items].reverse()) {
+      try { item.dispose(); } catch (e) { console.warn('[dispose] 释放失败：', item, e); }
+    }
+    this.items.clear();
+  }
+}
+
+/* ---------- 3. 资源加载：任务队列 + 进度 + 加载完成回调 ---------- */
+const nextTick = () => new Promise((r) => setTimeout(r, 16));
+
+class ResourceLoader {
+  constructor() { this.tasks = []; this.done = 0; this.progressCbs = []; this.loadedCbs = []; this.finished = false; }
+  /** 追加一个懒加载任务（每个任务执行前让出一帧，便于刷新进度条） */
+  add(label, fn) { this.tasks.push({ label, fn }); return this; }
+  onProgress(cb) { this.progressCbs.push(cb); return this; }
+  /** 加载完成回调：已完成后注册则立即触发 */
+  onLoaded(cb) { this.finished ? cb() : this.loadedCbs.push(cb); return this; }
+  async run() {
+    for (const t of this.tasks) {
+      this._emit(t.label);
+      await nextTick();
+      await t.fn();
+      this.done++;
+      this._emit(t.label);
+    }
+    this.finished = true;
+    for (const cb of this.loadedCbs) { try { cb(); } catch (e) { console.error(e); } }
+  }
+  _emit(label) {
+    const p = this.tasks.length ? this.done / this.tasks.length : 0;
+    for (const cb of this.progressCbs) cb(p, label, this.done, this.tasks.length);
+  }
+}
+
+/* ---------- 4. 贴图：全部用 Canvas 2D 程序化生成，不依赖任何外部图片 ---------- */
+
+/** 可复现的伪随机数（同一贴图每次生成结果一致） */
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+
+function createTextures(THREE, disposer) {
+  const C = CONFIG.colors;
+
+  /** 画布 → 贴图，并登记到释放器 */
+  const make = (w, h, draw, { repeat = true, aniso = 8 } = {}) => {
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    draw(cv.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = repeat ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+    t.anisotropy = aniso;
+    return disposer.track(t);
+  };
+
+  /** 仿古水磨石：暖灰底 + 碎石颗粒 + 青砖式分缝 */
+  const terrazzo = make(1024, 1024, (g, w, h) => {
+    const r = rng(11);
+    g.fillStyle = '#b3aea2'; g.fillRect(0, 0, w, h);
+    const pal = ['#8b9492', '#6d7775', '#d6d0c2', '#5d615f', '#c7bfaf', '#9aa39c', '#a8705f'];
+    for (let i = 0; i < 3200; i++) {
+      const x = r() * w, y = r() * h, s = 2 + r() * 7;
+      g.fillStyle = pal[(r() * pal.length) | 0];
+      g.globalAlpha = 0.3 + r() * 0.5;
+      g.beginPath(); g.ellipse(x, y, s, s * (0.5 + r() * 0.6), r() * Math.PI, 0, Math.PI * 2); g.fill();
+    }
+    g.globalAlpha = 1;
+    g.strokeStyle = 'rgba(66,66,62,0.6)'; g.lineWidth = 4;
+    const n = 2, s = w / n;
+    for (let i = 0; i <= n; i++) {
+      g.beginPath(); g.moveTo(i * s, 0); g.lineTo(i * s, h); g.stroke();
+      g.beginPath(); g.moveTo(0, i * s); g.lineTo(w, i * s); g.stroke();
+    }
+  });
+
+  /** 青砖：错缝砌筑，砖色有轻微深浅变化 */
+  const brick = make(512, 512, (g, w, h) => {
+    const r = rng(23);
+    g.fillStyle = '#a5a7a3'; g.fillRect(0, 0, w, h);
+    const rows = 8, cols = 4, bw = w / cols, bh = h / rows;
+    const pal = ['#7d8180', '#888b89', '#747877', '#8f928e', '#7a7f7d'];
+    for (let j = 0; j < rows; j++) {
+      const off = (j % 2) * bw / 2;
+      for (let i = -1; i <= cols; i++) {
+        g.fillStyle = pal[(r() * pal.length) | 0];
+        g.fillRect(i * bw + off + 2, j * bh + 2, bw - 4, bh - 4);
+      }
+    }
+    for (let i = 0; i < 2500; i++) {
+      g.fillStyle = r() > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(40,40,38,0.06)';
+      g.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 3);
+    }
+  });
+
+  /** 蚝壳墙：层叠的蚝壳，壳面有生长纹，缝隙偏深 */
+  const oyster = make(1024, 1024, (g, w, h) => {
+    const r = rng(37);
+    g.fillStyle = '#5e554a'; g.fillRect(0, 0, w, h);
+    const rows = 8, cols = 6, cw = w / cols, ch = h / rows;
+    for (let j = -1; j <= rows; j++) {
+      const off = (j % 2 ? cw / 2 : 0);
+      for (let i = -1; i <= cols; i++) {
+        const cx = i * cw + off + cw / 2 + (r() - 0.5) * cw * 0.2;
+        const cy = j * ch + ch / 2 + (r() - 0.5) * ch * 0.2;
+        const rx = cw * (0.44 + r() * 0.1), ry = ch * (0.54 + r() * 0.1);
+        g.save(); g.translate(cx, cy); g.rotate((r() - 0.5) * 0.5);
+        const grd = g.createRadialGradient(-rx * 0.2, -ry * 0.3, rx * 0.1, 0, 0, Math.max(rx, ry));
+        grd.addColorStop(0, '#f3eee2'); grd.addColorStop(0.6, '#dcd4c3'); grd.addColorStop(1, '#b8af9f');
+        g.fillStyle = grd;
+        g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = 'rgba(66,56,46,0.55)'; g.lineWidth = 2.5; g.stroke();
+        g.strokeStyle = 'rgba(120,110,95,0.32)'; g.lineWidth = 1.2;
+        for (let k = 1; k <= 3; k++) {
+          g.beginPath(); g.ellipse(0, ry * 0.1, rx * k / 4, ry * k / 4, 0, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
+        }
+        g.restore();
+      }
+    }
+  });
+
+  /** 浅灰素墙：极轻微的颗粒感 */
+  const plaster = make(512, 512, (g, w, h) => {
+    const r = rng(51);
+    g.fillStyle = '#d9d5cc'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 6000; i++) {
+      g.fillStyle = r() > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(90,85,75,0.045)';
+      g.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 3);
+    }
+  });
+
+  /** 木纹：底色 + 顺纹细线 */
+  const wood = (seed, base, line) => make(512, 512, (g, w, h) => {
+    const r = rng(seed);
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 280; i++) {
+      const y = r() * h;
+      g.strokeStyle = line; g.globalAlpha = 0.05 + r() * 0.13; g.lineWidth = 0.6 + r() * 2.2;
+      g.beginPath(); g.moveTo(0, y);
+      g.bezierCurveTo(w * 0.3, y + (r() - 0.5) * 14, w * 0.6, y + (r() - 0.5) * 14, w, y + (r() - 0.5) * 10);
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+  });
+  const hex = (n) => '#' + n.toString(16).padStart(6, '0');
+  const woodLight = wood(67, hex(C.woodLight), '#8a6540');
+  const woodMid   = wood(71, hex(C.woodMid),   '#4f2f1b');
+  const woodDark  = wood(73, hex(C.woodDark),  '#1f140c');
+
+  /** 陶瓷纹样：素白釉底 + 青花团花与回纹边饰 */
+  const ceramic = make(512, 512, (g, w, h) => {
+    const blue = '#2f4e79';
+    g.fillStyle = '#f0ede4'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = blue; g.fillStyle = blue;
+    g.lineWidth = 10; g.strokeRect(18, 18, w - 36, h - 36);
+    g.lineWidth = 3;  g.strokeRect(38, 38, w - 76, h - 76);
+    g.save(); g.translate(w / 2, h / 2);
+    for (let k = 0; k < 8; k++) {
+      g.rotate(Math.PI / 4);
+      g.beginPath(); g.ellipse(0, -w * 0.2, w * 0.065, w * 0.16, 0, 0, Math.PI * 2); g.fill();
+    }
+    g.lineWidth = 6; g.beginPath(); g.arc(0, 0, w * 0.115, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, w * 0.33, 0, Math.PI * 2); g.stroke();
+    g.restore();
+    for (const [cx, cy] of [[70, 70], [w - 70, 70], [70, h - 70], [w - 70, h - 70]]) {
+      g.lineWidth = 3; g.strokeRect(cx - 22, cy - 22, 44, 44);
+      g.strokeRect(cx - 10, cy - 10, 20, 20);
+    }
+  }, { repeat: false });
+
+  /** 展台落影：柔和的接触阴影贴片（配合 SSAO 使用） */
+  const aoBlob = make(256, 256, (g, w, h) => {
+    const grd = g.createRadialGradient(w / 2, h / 2, w * 0.16, w / 2, h / 2, w * 0.5);
+    grd.addColorStop(0, 'rgba(20,16,12,0.55)');
+    grd.addColorStop(0.55, 'rgba(20,16,12,0.22)');
+    grd.addColorStop(1, 'rgba(20,16,12,0)');
+    g.fillStyle = grd; g.fillRect(0, 0, w, h);
+  }, { repeat: false });
+
+  /** 展墙题字牌匾 */
+  const plaque = make(1024, 192, (g, w, h) => {
+    g.fillStyle = '#3b2a1d'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#9c7c4f'; g.lineWidth = 4; g.strokeRect(10, 10, w - 20, h - 20);
+    g.fillStyle = '#c8a66e';
+    g.font = '500 84px "Songti SC","STSong","SimSun","Microsoft YaHei",serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('岭 南 非 物 质 文 化 遗 产', w / 2, h / 2 + 4);
+  }, { repeat: false });
+
+  /** 复制一份贴图并设置平铺次数（共享同一张源图，不重复占用显存） */
+  const rep = (tex, rx, ry) => {
+    const t = tex.clone();
+    t.repeat.set(rx, ry);
+    t.needsUpdate = true;
+    return disposer.track(t);
+  };
+
+  /** 展签名：米白底 + 豆沙红竖条 + 展品名 + 副标题（展台铭牌 / 屏风背板共用）
+   *  align='right' 时整体右对齐，用于右侧展台的背板（让文字落在靠近入口的一侧，不被展台挡住） */
+  const sign = (name, sub, w = 768, h = 256, align = 'left', nameScale = 1) => make(w, h, (g) => {
+    const s = h / 256;                                  // 以 256 高为基准的等比字号
+    const right = align === 'right';
+    g.fillStyle = '#efe7d8'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(122,104,80,0.55)'; g.lineWidth = 3 * s;
+    g.strokeRect(10 * s, 10 * s, w - 20 * s, h - 20 * s);
+    g.fillStyle = '#a65f52';                                                            // 豆沙红竖条
+    g.fillRect(right ? w - 42 * s : 34 * s, 44 * s, 8 * s, h - 88 * s);
+    g.textBaseline = 'middle';
+    g.textAlign = right ? 'right' : 'left';
+    const tx = right ? w - 66 * s : 66 * s;
+    g.fillStyle = '#2a241e';
+    g.font = `500 ${Math.round(96 * s * nameScale)}px "Songti SC","STSong","SimSun","Microsoft YaHei",serif`;
+    g.fillText(name, tx, h * 0.44);
+    g.fillStyle = '#8d7f6c';
+    g.font = `400 ${Math.round(30 * s)}px "Songti SC","STSong","SimSun","Microsoft YaHei",serif`;
+    g.fillText(sub || '', right ? w - 70 * s : 70 * s, h * 0.78);
+    // 回纹角花（放在文字的对侧）
+    g.strokeStyle = 'rgba(122,104,80,0.45)'; g.lineWidth = 2 * s;
+    const cs = 46 * s, bx = right ? 34 * s : w - 34 * s - cs, by = h - 34 * s - cs;
+    g.strokeRect(bx, by, cs, cs);
+    g.strokeRect(bx + cs * 0.45, by + cs * 0.45, cs * 0.55, cs * 0.55);
+  }, { repeat: false });
+
+  /** 楹联：深木底 + 描金竖排七字 */
+  const couplet = (text) => make(192, 1024, (g, w, h) => {
+    g.fillStyle = '#3b2a1d'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#9c7c4f'; g.lineWidth = 4; g.strokeRect(9, 9, w - 18, h - 18);
+    const chars = Array.from(text);
+    const step = (h - 150) / chars.length;
+    g.fillStyle = '#c8a66e';
+    g.font = '500 96px "Songti SC","STSong","SimSun","Microsoft YaHei",serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    chars.forEach((ch, i) => g.fillText(ch, w / 2, 75 + step * (i + 0.5)));
+  }, { repeat: false });
+
+  /** 地面圆形拼花：回纹外圈 + 八瓣团花 + 中心套方（呼应满洲窗纹样） */
+  const medallion = make(1024, 1024, (g, w, h) => {
+    const cx = w / 2, cy = h / 2, R = w * 0.49;
+    g.clearRect(0, 0, w, h);
+    const disc = (r, fill) => { g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); };
+    disc(R, '#cbc3b3');
+    g.strokeStyle = '#7d6b52'; g.lineWidth = 5; g.beginPath(); g.arc(cx, cy, R - 4, 0, Math.PI * 2); g.stroke();
+    // 回纹外圈：用虚线环近似
+    g.strokeStyle = 'rgba(166,95,82,0.75)'; g.lineWidth = 12;
+    g.setLineDash([26, 16]); g.beginPath(); g.arc(cx, cy, R * 0.9, 0, Math.PI * 2); g.stroke();
+    g.setLineDash([]);
+    disc(R * 0.82, '#e3dccd');
+    g.strokeStyle = 'rgba(111,132,135,0.55)'; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, R * 0.78, 0, Math.PI * 2); g.stroke();
+    // 八瓣团花
+    g.save(); g.translate(cx, cy);
+    for (let k = 0; k < 8; k++) {
+      g.rotate(Math.PI / 4);
+      g.fillStyle = k % 2 ? 'rgba(111,132,135,0.42)' : 'rgba(166,95,82,0.34)';
+      g.beginPath(); g.ellipse(0, -R * 0.46, R * 0.12, R * 0.27, 0, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+    // 中心套方（正放 + 斜置）
+    g.strokeStyle = '#a65f52'; g.lineWidth = 6;
+    for (const rot of [0, Math.PI / 4]) {
+      g.save(); g.translate(cx, cy); g.rotate(rot);
+      g.strokeRect(-R * 0.2, -R * 0.2, R * 0.4, R * 0.4);
+      g.restore();
+    }
+    disc(R * 0.1, '#c9a56b');
+    g.strokeStyle = 'rgba(61,46,33,0.55)'; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, R * 0.1, 0, Math.PI * 2); g.stroke();
+  }, { repeat: false });
+
+  /** 满洲窗投在地面上的彩色光斑：按窗格填色后整体柔化，边缘渐隐 */
+  const windowLight = make(512, 512, (g, w, h) => {
+    const r = rng(97);
+    const pal = ['#a65f52', '#6f8487', '#c9a56b', '#93a593', '#e8e2d3', '#d9b79c'];
+    const tmp = document.createElement('canvas');
+    tmp.width = w; tmp.height = h;
+    const t = tmp.getContext('2d');
+    const cols = 7, rows = 4, cw = w / cols, ch = h / rows;
+    for (let i = 0; i < cols; i++) {
+      for (let j = 0; j < rows; j++) {
+        t.fillStyle = pal[(r() * pal.length) | 0];
+        t.globalAlpha = 0.55 + r() * 0.35;
+        t.fillRect(i * cw + 3, j * ch + 3, cw - 6, ch - 6);
+      }
+    }
+    g.clearRect(0, 0, w, h);
+    try { g.filter = 'blur(12px)'; } catch (e) { /* 不支持 filter 时直接铺色 */ }
+    g.globalAlpha = 0.9;
+    g.drawImage(tmp, 0, 0);
+    g.filter = 'none'; g.globalAlpha = 1;
+    // 边缘渐隐，避免光斑像贴纸
+    g.globalCompositeOperation = 'destination-in';
+    const fade = g.createRadialGradient(w / 2, h / 2, w * 0.18, w / 2, h / 2, w * 0.5);
+    fade.addColorStop(0, 'rgba(0,0,0,1)'); fade.addColorStop(0.7, 'rgba(0,0,0,0.75)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = fade; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = 'source-over';
+  }, { repeat: false });
+
+  /** 门洞外的岭南庭院：天光渐变 + 镬耳山墙剪影 */
+  const dusk = make(512, 512, (g, w, h) => {
+    const sky = g.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#cfd8d6'); sky.addColorStop(0.55, '#e6dcc8'); sky.addColorStop(1, '#d9c7a8');
+    g.fillStyle = sky; g.fillRect(0, 0, w, h);
+    const gable = (cx, baseY, ww, hh) => {
+      g.beginPath();
+      g.moveTo(cx - ww / 2, h);
+      g.lineTo(cx - ww / 2, baseY);
+      g.quadraticCurveTo(cx - ww / 2, baseY - hh * 0.5, cx - ww * 0.3, baseY - hh * 0.58);
+      g.quadraticCurveTo(cx - ww * 0.2, baseY - hh, cx, baseY - hh);
+      g.quadraticCurveTo(cx + ww * 0.2, baseY - hh, cx + ww * 0.3, baseY - hh * 0.58);
+      g.quadraticCurveTo(cx + ww / 2, baseY - hh * 0.5, cx + ww / 2, baseY);
+      g.lineTo(cx + ww / 2, h);
+      g.closePath(); g.fill();
+    };
+    g.fillStyle = '#9aa39c'; gable(w * 0.24, h * 0.72, w * 0.46, h * 0.22);
+    g.fillStyle = '#8a918b'; gable(w * 0.72, h * 0.78, w * 0.5, h * 0.2);
+    g.fillStyle = 'rgba(92,84,72,0.35)'; g.fillRect(0, h * 0.9, w, h * 0.1);
+  }, { repeat: false });
+
+  return {
+    terrazzo, brick, oyster, plaster, woodLight, woodMid, woodDark, ceramic, aoBlob, plaque,
+    sign, couplet, medallion, windowLight, dusk, rep
+  };
+}
+
+/* ---------- 4b. 材质 ---------- */
+function createMaterials(THREE, disposer, tex) {
+  const C = CONFIG.colors;
+  const std = (params) => disposer.track(new THREE.MeshStandardMaterial(params));
+  const glassCache = new Map();
+
+  const mats = {
+    floor:     std({ map: tex.terrazzo, roughness: 0.55, metalness: 0.0 }),      // 水磨石地面，略带柔和反光
+    ceiling:   std({ color: 0xcfc9bd, roughness: 0.95 }),
+    plaster:   std({ map: tex.plaster, roughness: 0.94 }),
+    brick:     std({ map: tex.brick, roughness: 0.9 }),
+    oyster:    std({ map: tex.oyster, roughness: 0.82 }),
+    woodLight: std({ map: tex.woodLight, roughness: 0.62 }),
+    woodMid:   std({ map: tex.woodMid, roughness: 0.6 }),
+    woodDark:  std({ map: tex.woodDark, roughness: 0.55 }),
+    bronze:    std({ color: C.bronze, roughness: 0.5, metalness: 0.15 }),
+    ceramic:   std({ map: tex.ceramic, roughness: 0.28 }),
+    plaque:    std({ map: tex.plaque, roughness: 0.6 }),
+    red:       std({ color: C.beanRed, roughness: 0.55 }),                          // 豆沙红漆面（灯笼 / 狮鼓）
+    lantern:   std({ color: C.beanRed, emissive: 0xc9583f, emissiveIntensity: 0.55, roughness: 0.5 }),  // 灯笼：弱自发光模拟透光
+    gold:      std({ color: 0xc9a56b, roughness: 0.32, metalness: 0.65 }),          // 描金构件
+    drumSkin:  std({ color: 0xeadfc8, roughness: 0.62 }),                          // 鼓面
+    glow:      std({ color: 0xffe2b0, emissive: 0xffc978, emissiveIntensity: 1.1, roughness: 0.4 }),  // 展台灯带
+    medallion: std({ map: tex.medallion, transparent: true, roughness: 0.45, depthWrite: false }),    // 地面拼花
+    lightPatch: disposer.track(new THREE.MeshBasicMaterial({                        // 满洲窗地面光斑
+      map: tex.windowLight, transparent: true, opacity: 0.34, depthWrite: false
+    })),
+    dusk:      disposer.track(new THREE.MeshBasicMaterial({ map: tex.dusk })),      // 门洞外庭院
+    aoBlob:    disposer.track(new THREE.MeshBasicMaterial({                       // 贴地接触阴影
+      map: tex.aoBlob, transparent: true, opacity: 0.75, depthWrite: false, toneMapped: false
+    })),
+    /** 展签 / 楹联等文字牌面：按贴图新建材质 */
+    sign: (t) => std({ map: t, roughness: 0.72 }),
+    /** 挂画卡纸 */
+    paper:     std({ color: C.ivory, roughness: 0.92 }),
+    /** 挂画照片面：每幅一张贴图，材质各自新建 */
+    photo: () => std({ color: 0xffffff, roughness: 0.55 }),
+    /** 满洲窗彩色玻璃：按颜色缓存，弱自发光模拟透光，避免材质数量膨胀 */
+    glass(color) {
+      if (!glassCache.has(color)) {
+        glassCache.set(color, std({ color, emissive: color, emissiveIntensity: 0.2, roughness: 0.25 }));
+      }
+      return glassCache.get(color);
+    },
+    /** 按贴图与平铺次数新建墙面材质（不同墙面长度不同，平铺次数需分别设置） */
+    wall(base, rx, ry, extra = {}) { return std({ map: tex.rep(base, rx, ry), roughness: 0.9, ...extra }); }
+  };
+  return mats;
+}
+
+/* ---------- 5. 场景物体 ---------- */
+
+/**
+ * 构件工厂：所有展陈构件都由基础几何体搭建，不使用外部模型
+ * @returns 一组构件构造函数（满洲窗 / 趟栊门 / 木雕花格 / 陶瓷挂板 / 鼓凳 / 展台）
+ */
+function createBuilders(THREE, disposer, mats) {
+  /** 往父节点里加一个长方体 */
+  const addBox = (parent, w, h, d, mat, x, y, z, { ry = 0, rz = 0, cast = true, receive = true } = {}) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    m.rotation.y = ry; m.rotation.z = rz;
+    m.castShadow = cast; m.receiveShadow = receive;
+    parent.add(m);
+    return m;
+  };
+
+  /** 往父节点里加一个竖直平面（法线朝 +z） */
+  const addPlane = (parent, w, h, mat, x, y, z = 0) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    m.position.set(x, y, z);
+    m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  };
+
+  /** 方框（4 根木条），用于窗框、套方等 */
+  const addFrame = (parent, w, h, t, d, mat, x, y, z, opt) => {
+    addBox(parent, w, t, d, mat, x, y + h / 2 - t / 2, z, opt);
+    addBox(parent, w, t, d, mat, x, y - h / 2 + t / 2, z, opt);
+    addBox(parent, t, h - t * 2, d, mat, x - w / 2 + t / 2, y, z, opt);
+    addBox(parent, t, h - t * 2, d, mat, x + w / 2 - t / 2, y, z, opt);
+  };
+
+  /** 简化满洲窗：深色木框 + 棂条格栅 + 彩色玻璃（几何体搭建，不使用贴图） */
+  function makeWindow(w, h, cols, rows, seed) {
+    const g = new THREE.Group();
+    const C = CONFIG.colors;
+    const ft = 0.09, fd = 0.09;
+    const palette = [C.beanRed, C.cyanGrey, C.amber, C.sage, C.ivory, C.ivory];
+    const r = rng(seed);
+    const pw = (w - ft * 2) / cols, ph = (h - ft * 2) / rows;
+
+    for (let i = 0; i < cols; i++) {
+      for (let j = 0; j < rows; j++) {
+        const pane = new THREE.Mesh(new THREE.PlaneGeometry(pw * 0.94, ph * 0.94), mats.glass(palette[(r() * palette.length) | 0]));
+        pane.position.set(-w / 2 + ft + pw * (i + 0.5), -h / 2 + ft + ph * (j + 0.5), -0.012);
+        g.add(pane);
+      }
+    }
+    const bar = { cast: false };
+    for (let i = 1; i < cols; i++) addBox(g, 0.028, h - ft * 2, fd * 0.7, mats.woodDark, -w / 2 + ft + pw * i, 0, 0, bar);
+    for (let j = 1; j < rows; j++) addBox(g, w - ft * 2, 0.028, fd * 0.7, mats.woodDark, 0, -h / 2 + ft + ph * j, 0, bar);
+    addFrame(g, w, h, ft, fd, mats.woodDark, 0, 0, 0, bar);
+
+    // 中心「套方」：斜置 45° 的方框，呼应满洲窗的套方纹样
+    const ring = new THREE.Group();
+    const s = Math.min(pw, ph) * 1.5;
+    addFrame(ring, s, s, 0.026, fd * 0.55, mats.woodDark, 0, 0, 0.012, bar);
+    ring.rotation.z = Math.PI / 4;
+    g.add(ring);
+    return g;
+  }
+
+  /** 趟栊门：竖框 + 一排横置圆木栊 */
+  function makeTanglongLeaf(w, h) {
+    const g = new THREE.Group();
+    const post = 0.075;
+    addBox(g, post, h, post, mats.woodMid, -w / 2 + post / 2, h / 2, 0);
+    addBox(g, post, h, post, mats.woodMid, w / 2 - post / 2, h / 2, 0);
+    addBox(g, w - post * 2, post, post, mats.woodMid, 0, h - post / 2, 0);
+    addBox(g, w - post * 2, post, post, mats.woodMid, 0, post / 2 + 0.02, 0);
+    const n = Math.floor((h - 0.35) / 0.15);
+    for (let i = 0; i < n; i++) {
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, w - post * 2, 12), mats.woodMid);
+      rod.rotation.z = Math.PI / 2;
+      rod.position.set(0, 0.2 + i * 0.15, 0);
+      rod.castShadow = true;
+      g.add(rod);
+    }
+    return g;
+  }
+
+  /** 简化岭南木雕花格：外框 + 直棂 + 中心团花圆环 + 四角套方 */
+  function makeLatticeScreen(w = 1.5, h = 2.3) {
+    const g = new THREE.Group();
+    const ft = 0.08, legH = 0.06;
+    const inner = w - ft * 2, innerH = h - ft * 2 - legH;
+    const cy = legH + ft + innerH / 2;
+
+    addBox(g, w, ft, 0.07, mats.woodMid, 0, h - ft / 2, 0);
+    addBox(g, w, ft, 0.07, mats.woodMid, 0, legH + ft / 2, 0);
+    addBox(g, ft, h - legH, 0.07, mats.woodMid, -w / 2 + ft / 2, (h + legH) / 2, 0);
+    addBox(g, ft, h - legH, 0.07, mats.woodMid, w / 2 - ft / 2, (h + legH) / 2, 0);
+
+    const nv = 5, nh = 7;
+    for (let i = 1; i <= nv; i++) addBox(g, 0.03, innerH, 0.035, mats.woodMid, -inner / 2 + inner * i / (nv + 1), cy, 0);
+    for (let j = 1; j <= nh; j++) addBox(g, inner, 0.03, 0.035, mats.woodMid, 0, legH + ft + innerH * j / (nh + 1), 0);
+
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(w * 0.2, 0.02, 8, 40), mats.woodMid);
+    ring.position.set(0, cy, 0);
+    ring.castShadow = true;
+    g.add(ring);
+
+    const s = w * 0.16;
+    for (const [sx, sy] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+      const q = new THREE.Group();
+      addFrame(q, s, s, 0.024, 0.035, mats.woodMid, 0, 0, 0.012, { cast: false });
+      q.rotation.z = Math.PI / 4;
+      q.position.set(sx * (inner / 2 - s * 0.78), cy + sy * (innerH / 2 - s * 0.78), 0);
+      g.add(q);
+    }
+    return g;
+  }
+
+  /** 陶瓷纹样挂板：深色木架 + 青花纹样瓷板 */
+  function makeCeramicStand() {
+    const g = new THREE.Group();
+    addBox(g, 0.06, 1.24, 0.06, mats.woodDark, -0.48, 0.62, 0);
+    addBox(g, 0.06, 1.24, 0.06, mats.woodDark, 0.48, 0.62, 0);
+    addBox(g, 1.02, 0.05, 0.06, mats.woodDark, 0, 1.22, 0);
+    addBox(g, 1.12, 0.05, 0.3, mats.woodDark, 0, 0.025, 0);
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.03), mats.ceramic);
+    panel.position.set(0, 0.74, 0);
+    panel.castShadow = true; panel.receiveShadow = true;
+    g.add(panel);
+    return g;
+  }
+
+  /** 陶瓷鼓凳：旋转体 + 顶盖 */
+  function makeDrumStool() {
+    const pts = [];
+    for (let i = 0; i <= 10; i++) {
+      const t = i / 10;
+      pts.push(new THREE.Vector2(0.15 + 0.07 * Math.sin(t * Math.PI), t * 0.45));
+    }
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.LatheGeometry(pts, 32), mats.ceramic);
+    body.castShadow = true; body.receiveShadow = true;
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.012, 32), mats.ceramic);
+    cap.position.y = 0.45;
+    cap.receiveShadow = true;
+    g.add(body, cap);
+    return g;
+  }
+
+  /**
+   * 展台：深色底座 + 浅原木台身 + 暖光带 + 台面 + 展托，顶部预留展品挂载点
+   * 展品模型请挂到返回的 slot 节点上（或使用 loadExhibit()）
+   */
+  function makeBooth(cfg, signTex) {
+    const { size, baseH, bodyH, topH } = CONFIG.booth;
+    const g = new THREE.Group();
+    g.position.set(cfg.pos[0], 0, cfg.pos[1]);
+    g.userData.boothId = cfg.id;
+
+    addBox(g, size + 0.12, baseH, size + 0.12, mats.woodDark, 0, baseH / 2, 0);                      // 深色底座
+    addBox(g, size, bodyH, size, mats.woodLight, 0, baseH + bodyH / 2, 0);                           // 浅原木台身
+    addBox(g, size + 0.03, 0.022, size + 0.03, mats.glow, 0, baseH + 0.05, 0, { cast: false, receive: false });  // 底部暖光带
+    addBox(g, size + 0.02, 0.03, size + 0.02, mats.woodDark, 0, baseH + 0.09, 0, { cast: false });   // 腰线
+    addBox(g, size + 0.08, topH, size + 0.08, mats.woodLight, 0, baseH + bodyH + topH / 2, 0);      // 台面
+    addBox(g, size - 0.12, 0.012, size - 0.12, mats.woodDark, 0, baseH + bodyH + topH + 0.006, 0, { cast: false });  // 展托
+
+    // 展签：朝向中央走道
+    const side = cfg.pos[0] > 0 ? -1 : 1;
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.153), mats.sign(signTex));
+    plate.position.set(side * (size / 2 + 0.004), baseH + bodyH - 0.22, 0);
+    plate.rotation.y = side * Math.PI / 2;
+    g.add(plate);
+
+    // 接触阴影贴片（柔和落影，贴地）
+    const blob = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9), mats.aoBlob);
+    blob.rotation.x = -Math.PI / 2;
+    blob.position.y = 0.006;
+    blob.renderOrder = 1;
+    g.add(blob);
+
+    // 【展品挂载点】——自备模型加载后挂到该节点下
+    const slot = new THREE.Group();
+    slot.name = cfg.id;
+    slot.position.y = baseH + bodyH + topH + 0.012;
+    g.add(slot);
+
+    return { group: g, slot, cfg };
+  }
+
+  /**
+   * 展台屏风背板：立柱 + 上下枋 + 下段展签板 + 上段木雕花格
+   * 摆在展台靠墙一侧，既是展品的背景，也是岭南木雕花格的展示
+   */
+  function makeBackdrop(w = 2.2, h = 2.35, signTex) {
+    const g = new THREE.Group();
+    const post = 0.09;
+    const midY = 1.16;                                   // 中枋高度：以下为展签板，以上为花格
+    addBox(g, post, h, post, mats.woodDark, -w / 2 + post / 2, h / 2, 0);
+    addBox(g, post, h, post, mats.woodDark,  w / 2 - post / 2, h / 2, 0);
+    addBox(g, w, 0.1, post, mats.woodDark, 0, h - 0.05, 0);
+    addBox(g, w, 0.12, post, mats.woodDark, 0, 0.06, 0);
+    addBox(g, w - post * 2, 0.07, post * 0.9, mats.woodMid, 0, midY, 0);
+
+    // 下段：实心背板 + 展签名
+    const panelH = midY - 0.035 - 0.12;
+    addBox(g, w - post * 2, panelH, 0.024, mats.woodMid, 0, 0.12 + panelH / 2, 0, { cast: false });
+    if (signTex) {
+      const panel = new THREE.Mesh(new THREE.PlaneGeometry(w - post * 2 - 0.06, panelH - 0.06), mats.sign(signTex));
+      panel.position.set(0, 0.12 + panelH / 2, 0.013);
+      panel.receiveShadow = true;
+      g.add(panel);
+    }
+
+    // 上段：木雕花格（直棂 + 横棂 + 团花圆环 + 四角套方）
+    const innerW = w - post * 2, y0 = midY + 0.035, y1 = h - 0.1, innerH = y1 - y0, cy = (y0 + y1) / 2;
+    const nv = 7, nh = 3;
+    for (let i = 1; i <= nv; i++) addBox(g, 0.028, innerH, 0.032, mats.woodMid, -innerW / 2 + innerW * i / (nv + 1), cy, 0, { cast: false });
+    for (let j = 1; j <= nh; j++) addBox(g, innerW, 0.028, 0.032, mats.woodMid, 0, y0 + innerH * j / (nh + 1), 0, { cast: false });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(Math.min(innerW, innerH) * 0.32, 0.022, 8, 40), mats.woodMid);
+    ring.position.set(0, cy, 0.004);
+    g.add(ring);
+    const s = Math.min(innerW, innerH) * 0.26;
+    for (const [sx, sy] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+      const q = new THREE.Group();
+      addFrame(q, s, s, 0.024, 0.032, mats.woodMid, 0, 0, 0.004, { cast: false });
+      q.rotation.z = Math.PI / 4;
+      q.position.set(sx * (innerW / 2 - s * 0.8), cy + sy * (innerH / 2 - s * 0.8), 0);
+      g.add(q);
+    }
+    return g;
+  }
+
+  /** 广式红灯笼：鼓形灯身 + 描金上下口 + 吊绳 + 流苏 */
+  function makeLantern(cordLen = 1.0) {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.26, 28, 18), mats.lantern);
+    body.scale.set(1, 0.84, 1);
+    g.add(body);
+    const capGeo = new THREE.CylinderGeometry(0.1, 0.13, 0.05, 20);
+    const capT = new THREE.Mesh(capGeo, mats.gold); capT.position.y = 0.2;
+    const capB = new THREE.Mesh(capGeo, mats.gold); capB.position.y = -0.2; capB.rotation.x = Math.PI;
+    g.add(capT, capB);
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, cordLen, 6), mats.woodDark);
+    cord.position.y = 0.225 + cordLen / 2;
+    g.add(cord);
+    const tassel = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.04, 0.34, 12), mats.red);
+    tassel.position.y = -0.225 - 0.17;
+    g.add(tassel);
+    return g;
+  }
+
+  /** 狮鼓：豆沙红鼓身 + 米白鼓面 + 描金鼓钉 + 木架 */
+  function makeDrum() {
+    const g = new THREE.Group();
+    const pts = [];
+    for (let i = 0; i <= 12; i++) {
+      const t = i / 12;
+      pts.push(new THREE.Vector2(0.3 + 0.08 * Math.sin(t * Math.PI), 0.24 + t * 0.4));
+    }
+    const body = new THREE.Mesh(new THREE.LatheGeometry(pts, 32), mats.red);
+    body.castShadow = true; body.receiveShadow = true;
+    g.add(body);
+    const skin = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.02, 32), mats.drumSkin);
+    skin.position.y = 0.65; skin.receiveShadow = true;
+    g.add(skin);
+    for (const y of [0.3, 0.58]) {
+      const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.315, 0.012, 8, 40), mats.gold);
+      hoop.rotation.x = Math.PI / 2; hoop.position.y = y;
+      g.add(hoop);
+    }
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      addBox(g, 0.05, 0.26, 0.05, mats.woodDark, sx * 0.24, 0.13, sz * 0.24);
+    }
+    addBox(g, 0.56, 0.04, 0.56, mats.woodDark, 0, 0.24, 0);
+    return g;
+  }
+
+  /** 高几 + 青花瓷瓶：放在展台旁做点缀 */
+  function makeVaseStand() {
+    const g = new THREE.Group();
+    addBox(g, 0.46, 0.04, 0.46, mats.woodDark, 0, 0.92, 0);
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      addBox(g, 0.045, 0.9, 0.045, mats.woodDark, sx * 0.19, 0.45, sz * 0.19);
+    }
+    addBox(g, 0.38, 0.03, 0.38, mats.woodMid, 0, 0.28, 0, { cast: false });
+    const pts = [[0.07, 0], [0.13, 0.04], [0.17, 0.16], [0.15, 0.3], [0.08, 0.4], [0.07, 0.46], [0.1, 0.52]]
+      .map(([r, y]) => new THREE.Vector2(r, y));
+    const vase = new THREE.Mesh(new THREE.LatheGeometry(pts, 32), mats.ceramic);
+    vase.position.y = 0.94;
+    vase.castShadow = true; vase.receiveShadow = true;
+    g.add(vase);
+    return g;
+  }
+
+  /**
+   * 墙上挂画：深木画框 + 米白卡纸 + 照片面 + 画灯 + 展签
+   * 照片贴图在 main() 里异步加载后挂到返回的 photo 材质上
+   */
+  function makeWallFrame(cfg, signTex) {
+    const { frameW: w, frameH: h } = CONFIG.wall;
+    const g = new THREE.Group();
+    g.userData.boothId = cfg.id;          // 与展台一样可被点击拾取
+    const t = 0.045, d = 0.05;
+    addBox(g, w, h, d, mats.woodDark, 0, 0, d / 2, { cast: false });                                  // 背板
+    addFrame(g, w, h, t, d + 0.02, mats.woodDark, 0, 0, d / 2 + 0.01, { cast: false });              // 画框
+    const mat = new THREE.Mesh(new THREE.PlaneGeometry(w - t * 2, h - t * 2), mats.paper);             // 卡纸
+    mat.position.set(0, 0, d + 0.002);
+    g.add(mat);
+    const photo = new THREE.Mesh(new THREE.PlaneGeometry(w - t * 2 - 0.09, h - t * 2 - 0.09), mats.photo());
+    photo.position.set(0, 0, d + 0.005);
+    g.add(photo);
+    addBox(g, w * 0.5, 0.02, 0.03, mats.gold, 0, h / 2 + 0.075, 0.075, { cast: false });              // 画灯：铜杆 + 暖光条
+    addBox(g, w * 0.44, 0.012, 0.02, mats.glow, 0, h / 2 + 0.058, 0.075, { cast: false, receive: false });
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.173), mats.sign(signTex));            // 展签
+    plate.position.set(0, -h / 2 - 0.17, 0.02);
+    g.add(plate);
+    return { group: g, photo, cfg };
+  }
+
+  return {
+    addBox, addPlane, addFrame, makeWindow, makeTanglongLeaf, makeLatticeScreen,
+    makeCeramicStand, makeDrumStool, makeBooth, makeBackdrop, makeLantern, makeDrum, makeVaseStand, makeWallFrame
+  };
+}
+
+/**
+ * 组装展厅：地面、天花木梁、四面墙（蚝壳墙 / 素墙 / 青砖墙裙）、
+ * 满洲窗、趟栊门、木雕花格、陶瓷点缀、灯笼、屏风背板、4 个展台
+ */
+function createHall(THREE, disposer, mats, tex) {
+  const { width: W, depth: D, height: H } = CONFIG.room;
+  const B = createBuilders(THREE, disposer, mats);
+  const hx = W / 2, hz = D / 2;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x14110e);
+
+  /* 地面：仿古水磨石 / 青砖地砖，一张贴图约 1.2m 见方 */
+  tex.terrazzo.repeat.set(W / 1.2, D / 1.2);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), mats.floor);
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  /* 地面圆形拼花：中央走道的视觉中心 */
+  const medal = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), mats.medallion);
+  medal.rotation.x = -Math.PI / 2;
+  medal.position.set(0, 0.004, -0.1);
+  medal.renderOrder = 1;
+  scene.add(medal);
+
+  /* 天花与原木梁 */
+  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(W, D), mats.ceiling);
+  ceiling.rotation.x = Math.PI / 2;
+  ceiling.position.y = H;
+  scene.add(ceiling);
+  for (const z of [-4.8, -2.4, 0, 2.4, 4.8]) B.addBox(scene, W, 0.3, 0.22, mats.woodMid, 0, H - 0.15, z, { cast: false });
+  for (const x of [-W / 4, W / 4]) B.addBox(scene, 0.18, 0.2, D, mats.woodMid, x, H - 0.1, 0, { cast: false });
+
+  /* 四面墙：各自建一个朝内的局部坐标系（局部 +z 指向室内） */
+  const backWall = new THREE.Group();  backWall.position.set(0, 0, -D / 2); scene.add(backWall);
+  const frontWall = new THREE.Group(); frontWall.position.set(0, 0, D / 2); frontWall.rotation.y = Math.PI; scene.add(frontWall);
+  const leftWall = new THREE.Group();  leftWall.position.set(-W / 2, 0, 0); leftWall.rotation.y = Math.PI / 2; scene.add(leftWall);
+  const rightWall = new THREE.Group(); rightWall.position.set(W / 2, 0, 0); rightWall.rotation.y = -Math.PI / 2; scene.add(rightWall);
+
+  /** 青砖墙裙 + 深色踢脚线 */
+  const brickBand = (parent, len, x) => {
+    B.addPlane(parent, len, 1.1, mats.wall(tex.brick, len / 1.12, 1.1 / 0.56), x, 0.55, 0.012);
+    B.addBox(parent, len, 0.14, 0.05, mats.woodDark, x, 0.07, 0.025, { cast: false });
+    B.addBox(parent, len, 0.06, 0.05, mats.woodDark, x, 1.13, 0.025, { cast: false });   // 墙裙压条
+  };
+  const baseboard = (parent, len, x) => B.addBox(parent, len, 0.14, 0.05, mats.woodDark, x, 0.07, 0.025, { cast: false });
+
+  /* 后墙：素墙 + 青砖墙裙 + 中央大满洲窗 + 题字匾 */
+  B.addPlane(backWall, W, H, mats.wall(tex.plaster, W / 2.4, H / 2.4), 0, H / 2);
+  brickBand(backWall, W, 0);
+  const bigWindow = B.makeWindow(4.2, 2.3, 7, 4, 5);
+  bigWindow.position.set(0, 2.75, 0.06);
+  backWall.add(bigWindow);
+  const plaque = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.56, 0.06), mats.plaque);
+  plaque.position.set(0, 4.32, 0.04);
+  backWall.add(plaque);
+
+  /* 后墙两侧楹联：上联在右、下联在左（面对后墙时的传统读法） */
+  for (const [x, text] of [[2.75, '岭海遗珍传百代'], [-2.75, '南州巧艺泽千秋']]) {
+    B.addBox(backWall, 0.46, 2.56, 0.05, mats.woodDark, x, 2.62, 0.04, { cast: false });
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 2.5), mats.sign(tex.couplet(text)));
+    board.position.set(x, 2.62, 0.07);
+    backWall.add(board);
+  }
+
+  /* 满洲窗投在地面上的彩色光斑：后墙大窗 + 右墙三窗 */
+  const addLightPatch = (w, d, x, z) => {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mats.lightPatch);
+    p.rotation.x = -Math.PI / 2;
+    p.position.set(x, 0.005, z);
+    p.renderOrder = 2;
+    scene.add(p);
+  };
+  addLightPatch(4.8, 2.8, 0, -hz + 1.9);
+
+  /* 左墙：整面蚝壳墙 */
+  B.addPlane(leftWall, D, H, mats.wall(tex.oyster, D / 0.9, H / 0.9, { roughness: 0.82 }), 0, H / 2);
+  baseboard(leftWall, D, 0);
+
+  /* 右墙：素墙 + 青砖墙裙 + 三扇满洲窗 */
+  B.addPlane(rightWall, D, H, mats.wall(tex.plaster, D / 2.4, H / 2.4), 0, H / 2);
+  brickBand(rightWall, D, 0);
+  [-3.6, 0, 3.6].forEach((x, i) => {
+    const win = B.makeWindow(1.6, 2.1, 3, 4, 21 + i * 7);
+    win.position.set(x, 2.6, 0.06);
+    rightWall.add(win);
+    addLightPatch(1.5, 2.0, hx - 1.5, x);      // 右墙局部 x 即世界 z
+  });
+
+  /* 前墙（入口）：左段蚝壳墙、右段素墙，中间门洞装趟栊门 */
+  const doorW = 2.8, doorH = 3.0;
+  const seg = (W - doorW) / 2, segX = doorW / 2 + seg / 2;
+  B.addPlane(frontWall, seg, H, mats.wall(tex.oyster, seg / 0.9, H / 0.9, { roughness: 0.82 }), -segX, H / 2);
+  B.addPlane(frontWall, seg, H, mats.wall(tex.plaster, seg / 2.4, H / 2.4), segX, H / 2);
+  B.addPlane(frontWall, doorW, H - doorH, mats.wall(tex.plaster, doorW / 2.4, (H - doorH) / 2.4), 0, doorH + (H - doorH) / 2);
+  baseboard(frontWall, seg, -segX);
+  brickBand(frontWall, seg, segX);
+
+  const frameD = 0.22;
+  B.addBox(frontWall, 0.16, doorH, frameD, mats.woodDark, -doorW / 2 - 0.08, doorH / 2, 0.06, { cast: false });
+  B.addBox(frontWall, 0.16, doorH, frameD, mats.woodDark, doorW / 2 + 0.08, doorH / 2, 0.06, { cast: false });
+  B.addBox(frontWall, doorW + 0.32, 0.18, frameD, mats.woodDark, 0, doorH + 0.09, 0.06, { cast: false });
+  const leafW = doorW / 2 - 0.02, leafH = doorH - 0.04;
+  const leafL = B.makeTanglongLeaf(leafW, leafH); leafL.position.set(-doorW / 4, 0, 0.06); frontWall.add(leafL);
+  const leafR = B.makeTanglongLeaf(leafW, leafH); leafR.position.set(doorW / 4, 0, 0.06); frontWall.add(leafR);
+  // 门洞外的岭南庭院（天光 + 镬耳山墙剪影），避免透过门缝看到虚空
+  const outside = new THREE.Mesh(new THREE.PlaneGeometry(doorW + 0.6, doorH + 0.4), mats.dusk);
+  outside.position.set(0, doorH / 2, -0.35);
+  frontWall.add(outside);
+
+  /* 角落点缀：木雕花格、陶瓷纹样挂板、鼓凳（体量小，不抢展品） */
+  const screens = [
+    [-hx + 1.6, -hz + 1.4, Math.PI / 4],        // 后左角
+    [hx - 1.6, -hz + 1.4, -Math.PI / 4],        // 后右角
+    [-hx + 1.5, hz - 1.3, Math.PI * 0.75]       // 前左角
+  ];
+  for (const [x, z, ry] of screens) {
+    const s = B.makeLatticeScreen(1.5, 2.3);
+    s.position.set(x, 0, z);
+    s.rotation.y = ry;
+    scene.add(s);
+  }
+  const standL = B.makeCeramicStand();
+  standL.position.set(-hx + 0.55, 0, 2.6); standL.rotation.y = Math.PI / 2; scene.add(standL);
+  const standR = B.makeCeramicStand();
+  standR.position.set(hx - 0.55, 0, -2.1); standR.rotation.y = -Math.PI / 2; scene.add(standR);
+  for (const [x, z] of [[hx - 1.4, hz - 1.5], [hx - 2.1, hz - 1.1]]) {
+    const stool = B.makeDrumStool();
+    stool.position.set(x, 0, z);
+    scene.add(stool);
+  }
+
+  /* 梁下广式红灯笼：两侧各三盏，暖光弱自发光 */
+  for (const x of [-5.6, 5.6]) {
+    for (const z of [-4.8, 0, 4.8]) {
+      const lantern = B.makeLantern(1.02);
+      lantern.position.set(x, 3.45, z);
+      scene.add(lantern);
+    }
+  }
+
+  /* 展台旁的主题陈设：狮鼓（醒狮一侧）、高几瓷瓶（广彩一侧） */
+  const drum = B.makeDrum();
+  drum.position.set(-2.8, 0, -3.75);
+  scene.add(drum);
+  const vaseStand = B.makeVaseStand();
+  vaseStand.position.set(2.8, 0, -3.75);
+  scene.add(vaseStand);
+
+  /* 展台：每个展台顶部预留一个空的挂载节点（slot），等待自备模型 */
+  const slots = {}, booths = [], pickables = [];
+  for (const cfg of CONFIG.slots) {
+    const booth = B.makeBooth(cfg, tex.sign(cfg.name, cfg.sub));
+    scene.add(booth.group);
+    slots[cfg.id] = booth.slot;   // 【此处替换为自备展品模型加载】也可直接 scene.getObjectByName('slot-03')
+    booths.push(booth);
+    pickables.push(booth.group);
+
+    // 屏风背板：立在展台靠墙一侧，正面朝向中央走道；右侧展台文字靠入口一侧
+    const side = cfg.pos[0] > 0 ? 1 : -1;
+    const backdrop = B.makeBackdrop(1.7, 2.35, tex.sign(cfg.name, cfg.sub, 1024, 664, side > 0 ? 'right' : 'left', 0.72));
+    backdrop.position.set(cfg.pos[0] + side * 0.95, 0, cfg.pos[1]);
+    backdrop.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+    scene.add(backdrop);
+  }
+
+  /* 墙上陈列：42 幅平面展品按挂位分到四面墙（后 14 / 左 12 / 前 12 / 右 4） */
+  const wallParents = { back: backWall, front: frontWall, left: leftWall, right: rightWall };
+  const wallFrames = [];
+  for (const cfg of CONFIG.wall.items) {
+    const frame = B.makeWallFrame(cfg, tex.sign(cfg.name, cfg.sub));
+    frame.group.position.set(cfg.x, CONFIG.wall.y, 0.012);
+    (wallParents[cfg.wall] || backWall).add(frame.group);
+    wallFrames.push(frame);
+    pickables.push(frame.group);
+  }
+  for (const x of [-4.3, 4.3]) {
+    B.addBox(backWall, 1.5, 0.5, 0.05, mats.woodDark, x, 3.02, 0.035, { cast: false });
+    const tag = new THREE.Mesh(new THREE.PlaneGeometry(1.44, 0.44), mats.sign(tex.sign('墙上陈列', '平面展品 · 点击查看')));
+    tag.position.set(x, 3.02, 0.062);
+    backWall.add(tag);
+  }
+
+  disposer.trackTree(scene);   // 统一登记整棵场景树的资源
+  return { scene, slots, booths, pickables, wallFrames };
+}
+
+/* ---------- 6. 渲染器 ---------- */
+/** 取容器可视尺寸；容器不可见（0×0）时回退到窗口尺寸，并保证最小 1px，避免创建 0 尺寸渲染目标 */
+function viewSize(container) {
+  const w = container.clientWidth || window.innerWidth || 1;
+  const h = container.clientHeight || window.innerHeight || 1;
+  return { w: Math.max(w, 1), h: Math.max(h, 1) };
+}
+
+function createRenderer(THREE, disposer, container) {
+  const { w, h } = viewSize(container);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NeutralToneMapping;      // 色彩保真、过渡柔和，适合素雅色调
+  renderer.toneMappingExposure = CONFIG.light.exposure;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;          // 配合 shadow.radius 得到柔和阴影
+  renderer.shadowMap.autoUpdate = false;                 // 场景静态：阴影贴图只在需要时重算，省性能
+  renderer.shadowMap.needsUpdate = true;
+  container.appendChild(renderer.domElement);
+  return disposer.track(renderer);
+}
+
+/* ---------- 7. 相机 ---------- */
+/** 竖屏 / 窄屏时放大视场角，避免手机竖持只能看到后墙一角 */
+function fovFor(aspect) {
+  const base = CONFIG.camera.fov;
+  if (aspect < 0.75) return base + 20;
+  if (aspect < 1.1) return base + 12;
+  if (aspect < 1.5) return base + 5;
+  return base;
+}
+
+function createCamera(THREE, container) {
+  const c = CONFIG.camera;
+  const { w, h } = viewSize(container);
+  const camera = new THREE.PerspectiveCamera(fovFor(w / h), w / h, c.near, c.far);
+  camera.position.set(...c.start);   // 默认位于入口内侧
+  return camera;
+}
+
+/* ---------- 8. 光照 ---------- */
+/**
+ * 光照方案：柔和偏暖的环境光 + 半球光打底，每个展台正上方一盏重点射灯，
+ * 四角再加无阴影的洗墙补光，让墙面有柔和的明暗过渡
+ */
+function createLights(THREE, disposer, scene) {
+  const L = CONFIG.light;
+  const ambient = new THREE.AmbientLight(L.ambientColor, L.ambientIntensity);
+  const hemi = new THREE.HemisphereLight(L.hemiSky, L.hemiGround, L.hemiIntensity);
+  hemi.position.set(0, CONFIG.room.height, 0);
+  scene.add(ambient, hemi);
+
+  const spots = [];
+  for (const cfg of CONFIG.slots) {
+    const spot = new THREE.SpotLight(L.spotColor, L.spotIntensity, L.spotDistance, L.spotAngle, L.spotPenumbra, 2);
+    const side = cfg.pos[0] > 0 ? 1 : -1;
+    // 灯位略偏向靠墙一侧，让展品阴影投向中央走道
+    spot.position.set(cfg.pos[0] + side * 0.55, L.spotHeight, cfg.pos[1] + 0.35);
+    spot.target.position.set(cfg.pos[0], 1.0, cfg.pos[1]);
+    spot.castShadow = true;
+    spot.shadow.mapSize.set(L.shadowMapSize, L.shadowMapSize);
+    spot.shadow.bias = L.shadowBias;
+    spot.shadow.radius = L.shadowRadius;
+    spot.shadow.camera.near = 0.5;
+    spot.shadow.camera.far = L.spotDistance;
+    scene.add(spot, spot.target);
+    disposer.track(spot);   // Light.dispose() 会一并释放其阴影贴图
+    spots.push(spot);
+  }
+
+  const washes = [];
+  const hx = CONFIG.room.width / 2, hz = CONFIG.room.depth / 2;
+  for (const [x, z] of [[-hx + 1.6, -hz + 1.4], [hx - 1.6, -hz + 1.4], [-hx + 1.6, hz - 1.4], [hx - 1.6, hz - 1.4]]) {
+    const p = new THREE.PointLight(L.washColor, L.washIntensity, L.washDistance, 2);
+    p.position.set(x, CONFIG.room.height - 0.8, z);
+    scene.add(p);
+    washes.push(p);
+  }
+
+  /* 灯笼暖光：两侧各一盏无阴影点光，让灯笼附近的墙面带一点节庆的暖意 */
+  for (const x of [-5.6, 5.6]) {
+    const p = new THREE.PointLight(0xffb48a, 7, 9, 2);
+    p.position.set(x, 3.2, 0);
+    scene.add(p);
+    washes.push(p);
+  }
+  return { ambient, hemi, spots, washes };
+}
+
+/* ---------- 9. 后期：环境遮挡（GTAO） ---------- */
+function createPost(THREE, disposer, lib, renderer, scene, camera, size) {
+  if (!CONFIG.ao.enabled) return null;
+  const { w, h } = size;
+  // 自建多重采样渲染目标，保留抗锯齿
+  const target = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 });
+  const composer = new lib.EffectComposer(renderer, target);
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.setSize(w, h);
+  composer.addPass(new lib.RenderPass(scene, camera));
+
+  const gtao = new lib.GTAOPass(scene, camera, w, h);
+  gtao.updateGtaoMaterial({
+    radius: CONFIG.ao.radius, distanceExponent: 1, thickness: 1, scale: 1.1,
+    samples: 16, distanceFallOff: 1, screenSpaceRadius: false
+  });
+  gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 4, radiusExponent: 1, rings: 2, samples: 16 });
+  gtao.blendIntensity = CONFIG.ao.intensity;
+  composer.addPass(gtao);
+  composer.addPass(new lib.OutputPass());   // 色调映射 + sRGB 输出
+
+  disposer.track(gtao);
+  for (const pass of composer.passes) disposer.track(pass);   // 后期通道各自的材质 / 全屏四边形
+  disposer.track(composer);   // composer.dispose() 释放内部渲染目标
+  return { composer, gtao };
+}
+
+/* ---------- 10. 控制器：第一人称视角 ---------- */
+/**
+ * 鼠标左键拖拽 / 单指滑动 = 转头（yaw + pitch）：向上拖就是抬镜头看墙上的展，
+ * 向下拖被锁在平视——展厅里宁可抬头，也不让人把镜头摇到地面。
+ * 滚轮 = 沿视线前后走；WASD / 方向键在 main() 里按视线方向平移。
+ * 不再用 OrbitControls 的「绕目标点旋转」——那种模式相机永远高于目标点，抬不了头。
+ */
+const PITCH_MIN = 0;        // 0 = 平视，禁止向下摇
+const PITCH_MAX = 1.28;     // 约 73°，足够看近处高处的画框与天花
+
+function createControls(THREE, disposer, camera, dom) {
+  const state = { yaw: 0, pitch: 0, dragging: false, pointerId: null, lastX: 0, lastY: 0 };
+  const home = {
+    pos: new THREE.Vector3(...CONFIG.camera.start),
+    look: new THREE.Vector3(...CONFIG.camera.target)
+  };
+
+  const applyRotation = () => {
+    camera.rotation.order = 'YXZ';
+    camera.rotation.set(state.pitch, state.yaw, 0);
+  };
+
+  const faceHome = () => {
+    const dir = new THREE.Vector3().subVectors(home.look, home.pos).normalize();
+    state.yaw = Math.atan2(-dir.x, -dir.z);
+    state.pitch = THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(dir.y, -1, 1)), PITCH_MIN, PITCH_MAX);
+    applyRotation();
+  };
+
+  const onPointerDown = (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (state.dragging) endDrag();   // 上一根手指没正常抬起时，先收尾再接管
+    state.dragging = true;
+    state.pointerId = e.pointerId;
+    state.lastX = e.clientX;
+    state.lastY = e.clientY;
+    try { dom.setPointerCapture(e.pointerId); } catch (err) { /* 触摸设备可能不支持捕获 */ }
+  };
+
+  const onPointerMove = (e) => {
+    if (!state.dragging || e.pointerId !== state.pointerId) return;
+    const dx = e.clientX - state.lastX;
+    const dy = e.clientY - state.lastY;
+    if (!dx && !dy) return;
+    state.lastX = e.clientX;
+    state.lastY = e.clientY;
+    state.yaw -= dx * 0.0026;
+    state.pitch = THREE.MathUtils.clamp(state.pitch - dy * 0.0026, PITCH_MIN, PITCH_MAX);
+    applyRotation();
+  };
+
+  const endDrag = () => {
+    if (!state.dragging) return;
+    state.dragging = false;
+    try { dom.releasePointerCapture(state.pointerId); } catch (err) { /* 同上 */ }
+    state.pointerId = null;
+  };
+
+  const onWheel = (e) => {
+    e.preventDefault();
+    const forward = new THREE.Vector3();
+    camera.getWorldDirection(forward);
+    forward.y = 0;
+    if (forward.lengthSq() < 1e-6) return;
+    forward.normalize();
+    camera.position.addScaledVector(forward, -Math.sign(e.deltaY) * 0.32);
+    clampWalk(THREE, camera);
+  };
+
+  dom.addEventListener('pointerdown', onPointerDown);
+  dom.addEventListener('pointermove', onPointerMove);
+  dom.addEventListener('pointerup', endDrag);
+  dom.addEventListener('pointercancel', endDrag);
+  dom.addEventListener('wheel', onWheel, { passive: false });
+
+  faceHome();
+
+  const controls = {
+    target: new THREE.Vector3(),   // 第一人称下只作占位，保留给 api.controls
+    update() {},
+    reset() {
+      camera.position.copy(home.pos);
+      faceHome();
+    },
+    dispose() {
+      dom.removeEventListener('pointerdown', onPointerDown);
+      dom.removeEventListener('pointermove', onPointerMove);
+      dom.removeEventListener('pointerup', endDrag);
+      dom.removeEventListener('pointercancel', endDrag);
+      dom.removeEventListener('wheel', onWheel);
+    }
+  };
+  return disposer.track(controls);
+}
+
+/** 第一人称走动只限制在展厅内，人眼高度固定，不穿墙 */
+function clampWalk(THREE, camera) {
+  const { width: W, depth: D } = CONFIG.room;
+  const m = CONFIG.roam.margin;
+  const lim = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  camera.position.x = lim(camera.position.x, -W / 2 + m, W / 2 - m);
+  camera.position.z = lim(camera.position.z, -D / 2 + m, D / 2 - m);
+  camera.position.y = CONFIG.camera.start[1];
+}
+
+/* ---------- 11. 交互：点击展台提示 ---------- */
+/**
+ * 射线拾取展台；拖拽（位移 > 6px 或按住 > 500ms）不触发点击，避免与旋转视角冲突
+ * onPick(boothId | null, clientX, clientY)
+ */
+function createInteraction(THREE, camera, dom, pickables, onPick) {
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  let down = null, lastMove = null, hoverRaf = 0;
+
+  const findBoothId = (ev) => {
+    const r = dom.getBoundingClientRect();
+    ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    for (const hit of raycaster.intersectObjects(pickables, true)) {
+      for (let o = hit.object; o; o = o.parent) {
+        if (o.userData && o.userData.boothId) return o.userData.boothId;
+      }
+    }
+    return null;
+  };
+  const onDown = (ev) => { down = { x: ev.clientX, y: ev.clientY, t: performance.now() }; };
+  const onUp = (ev) => {
+    if (!down) return;
+    const moved = Math.hypot(ev.clientX - down.x, ev.clientY - down.y);
+    const held = performance.now() - down.t;
+    down = null;
+    if (moved > 6 || held > 500) return;
+    const id = findBoothId(ev);
+    onPick(id, ev.clientX, ev.clientY);
+  };
+  const onMove = (ev) => {
+    lastMove = ev;
+    if (hoverRaf) return;
+    hoverRaf = requestAnimationFrame(() => {   // 每帧最多拾取一次，悬停时切换鼠标样式
+      hoverRaf = 0;
+      if (lastMove) dom.style.cursor = findBoothId(lastMove) ? 'pointer' : 'grab';
+    });
+  };
+
+  dom.addEventListener('pointerdown', onDown);
+  dom.addEventListener('pointerup', onUp);
+  dom.addEventListener('pointermove', onMove);
+  return {
+    dispose() {
+      dom.removeEventListener('pointerdown', onDown);
+      dom.removeEventListener('pointerup', onUp);
+      dom.removeEventListener('pointermove', onMove);
+      cancelAnimationFrame(hoverRaf);
+    }
+  };
+}
+
+/* ---------- 12. 导出：2K / 4K 画面 ---------- */
+/**
+ * 单独封装的导出模块。
+ * 做法：把渲染器与后期管线的分辨率临时切到目标尺寸 → 同步渲染一帧 → 同步读取画布像素 → 立即还原。
+ * 全过程在同一个任务内完成，画布的 CSS 尺寸不变、也不会向屏幕呈现中间帧，因此等同于离屏渲染，
+ * 且画面与屏幕所见完全一致（含色调映射、环境遮挡、抗锯齿）。
+ * 注：直接渲染到 WebGLRenderTarget 时 three.js 不做色调映射，读回 MSAA 目标也较繁琐，故不采用。
+ */
+function createExporter(renderer, post, renderFrame) {
+  const canvas = renderer.domElement;
+
+  function capture(width, height, { fileName, download = true } = {}) {
+    const { w: cssW, h: cssH } = viewSize(canvas);
+    const pr = renderer.getPixelRatio();
+
+    renderer.setPixelRatio(1);
+    renderer.setSize(width, height, false);
+    if (post) { post.composer.setPixelRatio(1); post.composer.setSize(width, height); }
+    renderFrame();
+    const dataURL = canvas.toDataURL('image/png');   // 必须与 renderFrame 同任务同步读取
+
+    renderer.setPixelRatio(pr);
+    renderer.setSize(cssW, cssH, false);
+    if (post) { post.composer.setPixelRatio(pr); post.composer.setSize(cssW, cssH); }
+    renderFrame();
+
+    if (download) {
+      const a = document.createElement('a');
+      a.href = dataURL;
+      a.download = fileName || `lingnan-hall-${width}x${height}.png`;
+      a.click();
+    }
+    return dataURL;
+  }
+
+  return {
+    capture,
+    export2K: (opt) => capture(2560, 1440, { fileName: 'lingnan-hall-2K.png', ...opt }),
+    export4K: (opt) => capture(3840, 2160, { fileName: 'lingnan-hall-4K.png', ...opt })
+  };
+}
+
+/* ---------- 13. 展品装载：自备 GLB / FBX 模型加载入口 ---------- */
+/**
+ * 把模型摆到指定展台面上：落地、居中，并按目标高度缩放（不超出台面）
+ */
+function fitToSlot(THREE, object, targetH, maxFootprint = 0.7) {
+  const box = new THREE.Box3().setFromObject(object);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  const maxXZ = Math.max(size.x, size.z);
+  let s = size.y > 1e-5 ? targetH / size.y : 1;
+  if (maxXZ * s > maxFootprint) s = maxFootprint / maxXZ;
+  object.scale.multiplyScalar(s);
+  object.position.set(-center.x * s, -box.min.y * s, -center.z * s);
+}
+
+/* ---------- 14. 启动与销毁 ---------- */
+const $ = (s) => document.querySelector(s);
+const slotConfig = Object.fromEntries(CONFIG.slots.map((s) => [s.id, s]));
+
+/* ---------- 展品详情数据：点击展台后弹窗（左三维 / 右文字） ---------- */
+const SLOT_DETAIL = {
+  'slot-03': {
+    no: '14', slug: 'xingshi', name: '醒狮', roman: 'XING SHI', alias: '南狮 · 狮舞',
+    category: '传统舞蹈', region: '佛山 / 广州 / 湛江遂溪', level: '国家级非遗 · 2006 年首批', era: '明代起源 · 2006 年首批',
+    intro: '鼓点一起，狮头睁眼、抖毛、腾跃。广东醒狮把武术的劲、舞蹈的身段和锣鼓的节奏，舞成岭南节庆里最热闹的一段。',
+    craft: '醒狮由两人合作舞一头狮子，一人舞狮头、一人舞狮尾，配以鼓、锣、钹。表演先以“开桩”打南拳，再由“大头佛”引狮；睁眼、洗须、采青、踩梅花桩等套路，既看功夫，也看两人的默契。',
+    origin: '醒狮明代在广东出现，佛山南海是重要发源地之一，后流传到广州、湛江遂溪及海外华人社区。2006 年，狮舞（广东醒狮）列入第一批国家级非遗名录。',
+    keywords: ['南狮', '采青', '梅花桩', '锣鼓'],
+    view: { type: 'model', file: 'foshan-lion-head.glb', el: 9, pad: 1.14, badge: '3D 低模', note: '模型为醒狮狮头低模，仅作课程演示；不是文物扫描数据。' }
+  },
+  'slot-04': {
+    no: '02', slug: 'guangcai', name: '广彩瓷', roman: 'GUANG CAI', alias: '广州织金彩瓷',
+    category: '传统技艺', region: '广州', level: '国家级非遗 · 2008 年第二批', era: '清康熙年间创烧',
+    intro: '素白瓷胎上描金敷彩，入炉低温烤花，是海上丝路最耀眼的“中国名片”。',
+    craft: '选胎、描线、填色、描金、烤烧，环环相扣。广彩以“绚彩华丽、金碧辉煌”为尚，纹样多取岭南花果、人物故事与西洋题材，金彩需在窑中二次烧定，方得牢固光泽。',
+    origin: '清康熙年间，广州工匠借外销瓷之便，融合景德镇彩绘与西洋珐琅技法创烧广彩。十三行时期，广彩成为大宗外销商品，被欧洲市场视为来自东方的奢侈品。',
+    keywords: ['织金彩瓷', '外销瓷', '描金'],
+    view: { type: 'model', file: 'guangcai-bowl.glb', el: 26, pad: 1.4, badge: '3D 低模', note: '模型为广彩粉彩人物纹碗低模，仅作课程演示；不是馆藏文物扫描数据。' }
+  },
+  'slot-05': {
+    no: '03', slug: 'chaozhou-mudiao', name: '潮州木雕', roman: 'CHAO ZHOU', alias: '金漆木雕',
+    category: '传统美术', region: '潮州', level: '国家级非遗 · 2006 年首批', era: '唐宋起源 · 明清鼎盛',
+    intro: '樟木为骨、金漆为衣，多层镂通雕在方寸间容得下亭台与人间。',
+    craft: '选樟木，经凿坯、细刻、镂通、打磨，再髹漆贴金。多层镂空让物象前后递进，刀口在光线下形成深浅阴影，远观金碧，近看纤毫毕现。',
+    origin: '潮州木雕始于唐宋，明清随宗族祠堂与庙宇兴建而臻盛。作品多用于梁架、神龛、屏风与家具，并随潮商足迹流布东南亚，是潮汕宗族生活与信仰的缩影。',
+    keywords: ['金漆', '镂通雕', '祠堂'],
+    view: { type: 'model', file: 'chaozhou-mudiao.glb', el: 9, pad: 1.14, badge: '3D 低模', note: '模型为潮州金漆木雕花板低模，仅作课程演示；不是馆藏文物扫描数据。' }
+  },
+  'slot-07': {
+    no: '05', slug: 'duanyan', name: '端砚', roman: 'DUAN YAN', alias: '端溪石砚',
+    category: '传统技艺', region: '肇庆', level: '国家级非遗 · 2006 年首批', era: '唐武德年间开采',
+    intro: '端溪石温润如婴肤，贮水不涸、发墨如油，是文房清供，也是岭南石艺的千年答卷。',
+    craft: '采石、维料、制璞、雕刻、打磨、配盒，六大工序皆凭经验。匠人因材施艺，借石品中的“眼”与“冻”构图，让天然纹理与人工雕琢彼此成全。',
+    origin: '端砚唐初采于肇庆端溪，老坑、坑仔岩、麻子坑等坑口最负盛名，历代列为贡品，与歙砚并称中国四大名砚。2006 年，端砚制作技艺列入第一批国家级非遗名录。',
+    keywords: ['老坑', '石眼', '文房'],
+    view: { type: 'model', file: 'duanyan-inkstone.glb', el: 24, pad: 1.12, exp: 0.85, env: 0.3, badge: '3D 低模', note: '模型为端砚低模，仅作课程演示；不是馆藏文物扫描数据。' }
+  }
+};
+
+const detailEl = $('#detail');
+const detailBody = $('#detailBody');
+const detailViewer = $('#detailViewer');
+const detailPhoto = $('#detailPhoto');
+const detailBadge = $('#detailBadge');
+const detailClose = $('#detailClose');
+let detailOpen = false;
+let detailSlot = null;
+
+/* ---------- 墙上陈列：42 件平面展品，详情数据取自 exhibits-data.js ---------- */
+const WALL_NOTE = '展品以影像形式陈列于墙面，仅供课程演示；不是文物扫描数据。';
+const WALL_DETAIL = Object.fromEntries(
+  (window.HALL_EXHIBITS || []).map((e, i) => [
+    `wall-${String(i + 1).padStart(2, '0')}`,
+    { ...e, view: { type: 'photo', image: e.image, badge: '平面展品 · 影像', note: WALL_NOTE } }
+  ])
+);
+
+function viewerSrcFor(view, name) {
+  const base = '../viewer-3d/index.html';
+  const label = encodeURIComponent(name);
+  if (view.type === 'plate') {
+    return `${base}?mode=plate&image=../images/${view.image}&name=${label}`;
+  }
+  const exp = view.exp ? `&exp=${view.exp}` : '';
+  const env = view.env ? `&env=${view.env}` : '';
+  return `${base}?model=../models/${view.file}&yaw=0&el=${view.el}&pad=${view.pad}${exp}${env}&name=${label}`;
+}
+
+function detailHTML(d) {
+  return `
+    <p class="d-eyebrow">NO. ${d.no} · ${d.category}</p>
+    <h2 class="d-title" id="detailTitle">${d.name}</h2>
+    <p class="d-roman">${d.roman} · ${d.alias}</p>
+    <dl class="d-meta">
+      <div><dt>门类</dt><dd>${d.category}</dd></div>
+      <div><dt>地域</dt><dd>${d.region}</dd></div>
+      <div><dt>认定</dt><dd>${d.level}</dd></div>
+      <div><dt>年代</dt><dd>${d.era}</dd></div>
+    </dl>
+    <p class="d-intro">${d.intro}</p>
+    <section class="d-sec">
+      <h3><span>壹</span>工艺说明</h3>
+      <p>${d.craft}</p>
+    </section>
+    <section class="d-sec">
+      <h3><span>贰</span>来源背景</h3>
+      <p>${d.origin}</p>
+    </section>
+    <div class="d-tags">${d.keywords.map((k) => `<i>${k}</i>`).join('')}</div>
+    <div class="d-footer">
+      <a class="d-link" href="/exhibits/${d.slug}" target="_top">查看完整展品页 ↗</a>
+      <span class="d-note">${d.view.note}</span>
+    </div>`;
+}
+
+function postDetailState(open) {
+  try {
+    window.parent.postMessage({
+      type: open ? 'lingnan:hall-detail-open' : 'lingnan:hall-detail-close',
+      slot: detailSlot
+    }, '*');
+  } catch (e) { /* 独立打开时没有父页面 */ }
+}
+
+function openDetail(slotId) {
+  const d = SLOT_DETAIL[slotId] || WALL_DETAIL[slotId];
+  if (!d) return;
+  detailSlot = slotId;
+  detailBadge.textContent = d.view.badge;
+  detailBody.innerHTML = detailHTML(d);
+  detailBody.scrollTop = 0;
+  if (d.view.type === 'model') {
+    // 展台展品：左侧三维低模
+    detailPhoto.removeAttribute('src');
+    detailPhoto.style.display = 'none';
+    detailViewer.style.display = '';
+    detailViewer.src = viewerSrcFor(d.view, d.name);
+  } else {
+    // 墙上陈列的平面展品：只给照片，不做三维观察
+    detailViewer.src = 'about:blank';
+    detailViewer.style.display = 'none';
+    detailPhoto.src = `../images/${d.view.image}`;
+    detailPhoto.alt = d.name;
+    detailPhoto.style.display = '';
+  }
+  detailEl.classList.add('open');
+  detailOpen = true;
+  detailClose.focus({ preventScroll: true });
+  postDetailState(true);
+}
+
+function closeDetail() {
+  if (!detailOpen) return;
+  detailOpen = false;
+  detailEl.classList.remove('open');
+  detailViewer.src = 'about:blank';
+  detailViewer.style.display = '';
+  detailPhoto.removeAttribute('src');
+  detailPhoto.style.display = 'none';
+  postDetailState(false);
+  detailSlot = null;
+}
+
+/* 外层讲解气泡点「查看详情」时，由父页面转达，打开对应展品详情 */
+window.addEventListener('message', (e) => {
+  const d = e.data;
+  if (d && d.type === 'lingnan:hall-open-detail' && typeof d.slot === 'string') openDetail(d.slot);
+});
+
+detailEl.addEventListener('click', (e) => { if (e.target === detailEl) closeDetail(); });
+detailClose.addEventListener('click', closeDetail);
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && detailOpen) closeDetail();
+});
+
+/** 把展台 / 挂画状态发给外层 Vue，驱动右下角小粤的讲解气泡 */
+function postGuide(type, slotId) {
+  const cfg = slotId ? slotConfig[slotId] : null;
+  const wall = slotId ? (window.HALL_WALL_FRAMES || []).find((f) => f.id === slotId) : null;
+  try {
+    window.parent.postMessage({
+      type,
+      slot: slotId || null,
+      title: cfg ? cfg.name : (wall ? wall.name : ''),
+      text: cfg ? cfg.desc : (wall ? wall.sub : '')
+    }, '*');
+  } catch (e) {
+    // 独立打开 3D 文件时没有父页面；忽略即可
+  }
+}
+
+function showFatal(msg) {
+  const t = $('#loadText');
+  t.classList.add('err');
+  t.textContent = msg;
+}
+
+/** 对外暴露的 API：ready 为加载完成 Promise，onLoaded(cb) 为加载完成回调 */
+let markReady;
+const api = window.LingnanHall = {
+  ready: new Promise((r) => { markReady = r; }),
+  onLoaded(cb) { api.ready.then(cb); return api; }
+};
+
+async function main() {
+  const container = $('#stage');
+  const disposer = new Disposer();
+  const loader = new ResourceLoader();
+  const cleanups = [];   // 需要在销毁时执行的事件解绑
+  let THREE, lib, renderer, camera, hall, tex, mats, lights, post, controls, interaction, exporter;
+  let rafId = 0, disposed = false;
+
+  const renderFrame = () => { if (post) post.composer.render(); else renderer.render(hall.scene, camera); };
+
+  /* 依赖加载（CDN 不可达时给出明确提示） */
+  try {
+    lib = await loadThreeLibs();
+    THREE = lib.THREE;
+  } catch (e) {
+    showFatal(`Three.js 依赖加载失败：${e.message}。请检查网络，或把 three@${THREE_VERSION} 下载到本地后修改文件顶部的 CDN_LIST。`);
+    return;
+  }
+
+  renderer = createRenderer(THREE, disposer, container);
+  camera = createCamera(THREE, container);
+
+  /* 点击热区：详情优先——点展台或挂画立刻打开详情窗，同时让小粤开口。
+   * 先开详情，再发 select：外层已经处于详情态，气泡不会先闪一下，讲解直接给人物与声音 */
+  const showTip = (id) => {
+    if (!id) return;
+    const isBooth = !!SLOT_DETAIL[id];
+    const isWall = (window.HALL_WALL_FRAMES || []).some((f) => f.id === id);
+    if (!isBooth && !isWall) return;
+    openDetail(id);
+    postGuide('lingnan:hall-select', id);
+  };
+
+  /* 资源懒加载：分阶段生成，每阶段刷新进度条 */
+  loader.onProgress((p, label) => {
+    $('#bar i').style.width = (p * 100).toFixed(0) + '%';
+    $('#loadText').textContent = label;
+  });
+  loader
+    .add('生成程序化贴图…', () => {
+      tex = createTextures(THREE, disposer);
+      mats = createMaterials(THREE, disposer, tex);
+    })
+    .add('搭建展厅与展台…', () => { hall = createHall(THREE, disposer, mats, tex); })
+    .add('布置灯光…', () => { lights = createLights(THREE, disposer, hall.scene); })
+    .add('初始化后期与交互…', () => {
+      post = createPost(THREE, disposer, lib, renderer, hall.scene, camera, viewSize(container));
+      controls = createControls(THREE, disposer, camera, renderer.domElement);
+      interaction = createInteraction(THREE, camera, renderer.domElement, hall.pickables, showTip);
+      exporter = createExporter(renderer, post, renderFrame);
+    })
+    .add('预热着色器…', () => {
+      renderer.compile(hall.scene, camera);
+      renderFrame();
+    });
+  await loader.run();
+
+  /* 醒狮狮头：低模挂到 slot-03，正面朝向中央走道（+X） */
+  try {
+    $('#loadText').textContent = '摆置醒狮狮头…';
+    await loadExhibit('slot-03', '../models/foshan-lion-head.glb', {
+      height: 1.05,
+      maxFootprint: 1.41,
+      yaw: Math.PI / 2
+    });
+  } catch (e) {
+    console.warn('[hall] 醒狮模型加载失败，保留空展台：', e);
+  }
+
+  /* 广彩瓷碗：低模挂到 slot-04（右侧），正面朝向中央走道（-X） */
+  try {
+    $('#loadText').textContent = '摆置广彩瓷碗…';
+    await loadExhibit('slot-04', '../models/guangcai-bowl.glb', {
+      height: 0.17,
+      yaw: -Math.PI / 2
+    });
+  } catch (e) {
+    console.warn('[hall] 广彩模型加载失败，保留空展台：', e);
+  }
+
+  /* 潮州金漆木雕花板：一对花板挂到 slot-05（左侧），正面朝向中央走道（+X） */
+  try {
+    $('#loadText').textContent = '摆置潮州木雕…';
+    await loadExhibit('slot-05', '../models/chaozhou-mudiao.glb', {
+      height: 0.70,
+      yaw: Math.PI / 2,
+      lift: 1.45
+    });
+  } catch (e) {
+    console.warn('[hall] 潮州木雕模型加载失败，保留空展台：', e);
+  }
+
+  /* 端砚：低模挂到 slot-07（左侧），长边顺着走道，砚面朝上、雕花一侧朝观者（+X） */
+  try {
+    $('#loadText').textContent = '摆置端砚…';
+    await loadExhibit('slot-07', '../models/duanyan-inkstone.glb', {
+      height: 0.065,
+      yaw: Math.PI / 2,
+      lift: 1.4
+    });
+  } catch (e) {
+    console.warn('[hall] 端砚模型加载失败，保留空展台：', e);
+  }
+
+  /* 墙上陈列：42 幅平面展品的照片贴进画框
+   * 浏览器内统一缩到 512×640，按画框比例 cover 裁切，避免 42 张大图同时解码占满显存 */
+  try {
+    $('#loadText').textContent = '悬挂平面展品…';
+    const loadImage = (src) => new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+    const TEX_W = 512, TEX_H = 640;
+    const toWallTexture = (img) => {
+      const cv = document.createElement('canvas');
+      cv.width = TEX_W; cv.height = TEX_H;
+      const ctx = cv.getContext('2d');
+      const scale = Math.max(TEX_W / img.width, TEX_H / img.height);
+      const w = img.width * scale, h = img.height * scale;
+      ctx.drawImage(img, (TEX_W - w) / 2, (TEX_H - h) / 2, w, h);
+      const t = new THREE.CanvasTexture(cv);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 8;
+      return t;
+    };
+    const queue = [...hall.wallFrames];
+    const worker = async () => {
+      while (queue.length) {
+        const f = queue.shift();
+        try {
+          const img = await loadImage(`../images/${f.cfg.image}`);
+          const t = toWallTexture(img);
+          disposer.track(t);
+          f.photo.material.map = t;
+          f.photo.material.needsUpdate = true;
+        } catch (e) {
+          console.warn('[hall] 挂画照片加载失败：', f.cfg.image, e);
+        }
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    renderer.shadowMap.needsUpdate = true;
+  } catch (e) {
+    console.warn('[hall] 墙上陈列贴图失败：', e);
+  }
+
+  /* 【此处替换为自备展品模型加载】
+   * 用法：await LingnanHall.loadExhibit('slot-03', './models/xxx.glb', { height: 0.6 })
+   * 也可自己在控制台里把模型 add 到 LingnanHall.slots['slot-03'] 上。
+   * GLTFLoader / FBXLoader 采用动态 import，只有真正加载模型时才会下载。
+   */
+  async function loadExhibit(slotId, url, { height = 0.55, yaw = 0, lift = 1, maxFootprint = 0.7 } = {}) {
+    const slot = hall.slots[slotId];
+    if (!slot) throw new Error(`未找到展品位 ${slotId}，可选：${Object.keys(hall.slots).join(' / ')}`);
+    const ext = url.split('?')[0].split('.').pop().toLowerCase();
+    let object;
+    if (ext === 'fbx') {
+      const { FBXLoader } = await import('three/addons/loaders/FBXLoader.js');
+      object = await new FBXLoader().loadAsync(url);
+    } else {
+      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+      object = (await new GLTFLoader().loadAsync(url)).scene;
+    }
+    if (yaw) object.rotation.y = yaw;            // 先转向，再按包围盒落地缩放
+    fitToSlot(THREE, object, height, maxFootprint);
+    object.traverse((o) => {
+      if (!o.isMesh) return
+      o.castShadow = true
+      o.receiveShadow = true
+      // lift：贴图自带烘焙光、在大厅暖光下发闷的模型，把基色抬亮一点
+      if (lift !== 1) {
+        const mats = Array.isArray(o.material) ? o.material : [o.material]
+        mats.forEach((m) => { if (m && m.color) m.color.multiplyScalar(lift) })
+      }
+    });
+    slot.add(object);
+    disposer.trackTree(object);                 // 登记模型的几何体 / 材质 / 贴图，随 dispose() 一起释放
+    renderer.shadowMap.needsUpdate = true;      // 展品加入后重算一次阴影
+    return object;
+  }
+
+  /* 讲解只由点击触发：挂画发 lingnan:hall-select，展台直接开详情；不再按相机距离自动播报 */
+
+  /* WASD / 方向键：按当前朝向水平前后左右走，人眼高度固定；Shift 加速 */
+  const pressed = new Set();
+  const MOVE_KEYS = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'];
+  const onKeyDown = (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'shift') { pressed.add(k); return; }
+    if (!MOVE_KEYS.includes(k)) return;
+    pressed.add(k);
+    e.preventDefault();
+  };
+  const onKeyUp = (e) => pressed.delete(e.key.toLowerCase());
+  const onBlur = () => pressed.clear();
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', onBlur);
+  cleanups.push(() => {
+    window.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('keyup', onKeyUp);
+    window.removeEventListener('blur', onBlur);
+  });
+
+  const walkDir = new THREE.Vector3();
+  const walkRight = new THREE.Vector3();
+  const walkStep = new THREE.Vector3();
+  const worldUp = new THREE.Vector3(0, 1, 0);
+  const walkClock = new THREE.Clock();
+
+  const walkByKeyboard = () => {
+    const dt = Math.min(walkClock.getDelta(), 0.08);
+    const f = (pressed.has('w') || pressed.has('arrowup') ? 1 : 0) - (pressed.has('s') || pressed.has('arrowdown') ? 1 : 0);
+    const r = (pressed.has('d') || pressed.has('arrowright') ? 1 : 0) - (pressed.has('a') || pressed.has('arrowleft') ? 1 : 0);
+    if (!f && !r) return;
+    camera.getWorldDirection(walkDir);
+    walkDir.y = 0;
+    if (walkDir.lengthSq() < 1e-6) return;
+    walkDir.normalize();
+    walkRight.crossVectors(walkDir, worldUp).normalize();
+    walkStep.set(0, 0, 0).addScaledVector(walkDir, f).addScaledVector(walkRight, r);
+    if (walkStep.lengthSq() < 1e-6) return;
+    walkStep.normalize().multiplyScalar((pressed.has('shift') ? 4.6 : 2.4) * dt);
+    camera.position.add(walkStep);
+    clampWalk(THREE, camera);
+  };
+
+  /* 渲染循环：键盘走动 + 渲染；视角由指针拖拽直接改相机旋转，无需每帧校正 */
+  const tick = () => {
+    if (disposed) return;
+    rafId = requestAnimationFrame(tick);
+    if (detailOpen) return;              // 弹窗打开时暂停渲染，省下 GPU 给弹窗里的三维预览
+    walkByKeyboard();
+    if (!container.clientWidth && !window.innerWidth) return;   // 页面不可见时不渲染
+    renderFrame();
+  };
+
+  const onResize = () => {
+    const { w, h } = viewSize(container);
+    camera.aspect = w / h;
+    camera.fov = fovFor(w / h);
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+    if (post) post.composer.setSize(w, h);
+  };
+  window.addEventListener('resize', onResize);
+  cleanups.push(() => window.removeEventListener('resize', onResize));
+  // 容器尺寸变化（例如浏览器面板展开）时同步画布
+  const ro = new ResizeObserver(onResize);
+  ro.observe(container);
+  cleanups.push(() => ro.disconnect());
+
+  /* 销毁：解绑事件 → 停止循环 → 释放全部 GPU 资源 */
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    cancelAnimationFrame(rafId);
+    cleanups.forEach((fn) => fn());
+    interaction.dispose();
+    disposer.release();   // 几何体 / 材质 / 贴图 / 渲染目标 / 控制器 / 渲染器
+    renderer.domElement.remove();
+  }
+
+  Object.assign(api, {
+    CONFIG, THREE,
+    scene: hall.scene, camera, renderer, controls, lights, post,
+    slots: hall.slots, booths: hall.booths, wallFrames: hall.wallFrames,
+    openDetail, closeDetail,
+    select: showTip,          // 调试 / 自动化：等价于点击展台或挂画
+    loadExhibit,
+    capture: exporter.capture, export2K: exporter.export2K, export4K: exporter.export4K,
+    resetView() { controls.reset(); },
+    dispose
+  });
+
+  const overlay = $('#loading');
+  overlay.classList.add('hide');
+  setTimeout(() => overlay.remove(), 900);
+
+  tick();
+  markReady(api);
+}
+
+main().catch((e) => {
+  console.error(e);
+  showFatal('初始化失败：' + (e && e.message ? e.message : e));
+});
+</script>
+</body>
+</html>

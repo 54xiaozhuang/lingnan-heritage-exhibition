@@ -1,0 +1,12 @@
+面板初始状态: {"title":"小粤","toggle":"关闭声音","pressed":"false"}
+第一次请求数: 1
+第一次音频: entry-yuexiu-craft.mp3
+播放状态文案: 正在朗读…
+点击静音后: {"label":"开启声音","pressed":"true","stored":"1"}
+静音后新增请求: 0
+静音后播放文案: 展馆讲解员 · 只答展品
+恢复后新增请求: 1
+恢复后音频: entry-xingshi-craft.mp3
+恢复后播放文案: 正在朗读…
+音频响应状态: {"206":2}
+结论: PASS
