@@ -1,4 +1,4 @@
-接口自测 2026-12-12T08:50:00.592Z  base=http://127.0.0.1:3000/api
+接口自测 2026-12-12T13:17:10.812Z  base=http://127.0.0.1:3000/api
 [PASS] 01 健康检查 /api/health -> status=200
 [PASS] 02 注册新用户 -> status=200
 [PASS] 03 注册响应不返回 password_hash
@@ -17,9 +17,9 @@
 [PASS] 16 级别筛选 provincial=2 -> total=2
 [PASS] 17 城市筛选广州>0 -> total=11
 [PASS] 18 关键词搜索命中粤绣 -> total=1
-[PASS] 19 详情含图片/城市/评论数 -> images=4 cities=2 comments=2
+[PASS] 19 详情含图片/城市/评论数 -> images=4 cities=2 comments=1
 [PASS] 20 不存在展品返回 40401 -> status=404
-[PASS] 21 editor 新增展品 -> status=200 id=48
+[PASS] 21 editor 新增展品 -> status=200 id=47
 [PASS] 22 重复 slug 被拒绝 -> status=400
 [PASS] 23 缺标题返回 40001 -> status=400
 [PASS] 24 编辑展品 -> title=自测展品（已改）
@@ -27,16 +27,16 @@
 [PASS] 26 列表关键词注入不放大结果 -> total=0
 [PASS] 27 登录注入返回 401 -> status=401
 [PASS] 28 详情注入返回 404 -> status=404
-[PASS] 29 发表评论进入待审 -> status=200 id=4
+[PASS] 29 发表评论进入待审 -> status=200 id=3
 [PASS] 30 同一展品 1 分钟限 1 条 -> status=400
 [PASS] 31 审核通过后评论公开且已转义 -> found=true escaped=true
 [PASS] 32 收藏幂等且列表仅 1 条 -> total=1
 [PASS] 33 取消收藏 -> total=0
 [PASS] 34 未带文件上传返回 40001 -> status=400
 [PASS] 35 非图片类型被拒绝 -> status=400
-[PASS] 36 上传图片并被静态访问 -> url=/uploads/1797065400388-7a936acf-b5d7-4992-8288-40074b54bb02.jpg http=200
+[PASS] 36 上传图片并被静态访问 -> url=/uploads/1797081430531-35a37369-7e9f-4a8a-aaf9-18e0e6fba78f.jpg http=200
 [PASS] 37 删除补充图 -> status=200
-[PASS] 38 统计接口 editor 可用、user 403 -> total=48 user=403
+[PASS] 38 统计接口 editor 可用、user 403 -> total=47 user=403
 [PASS] 39 未知接口返回 40401 -> status=404
 [PASS] 40 登录连续请求触发 42901 -> status=429 code=42901
 

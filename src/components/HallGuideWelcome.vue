@@ -1,4 +1,4 @@
-﻿<script setup>
+<script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { hallGuideWelcome } from '@/data/hallGuide'
 import { xiaoyueTiming } from '@/data/xiaoyueTiming'

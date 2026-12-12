@@ -4,40 +4,39 @@
 
 ## 快速开始
 
+环境要求：Node.js >= 20（已在 Node 22.23.2 验证），pnpm 9（已用 `packageManager` 固定为 `pnpm@9.15.9`，通过 Corepack 管理）。
+
 ```bash
-npm install
-npm run build    # 产出 dist/
-npm run preview  # 本地预览构建结果，http://localhost:4173
+corepack enable          # 首次使用，启用 Corepack（已安装可跳过）
+pnpm install
+pnpm build               # 产出 dist/
+pnpm preview             # 本地预览构建结果，http://localhost:4173
 ```
 
-> 验收建议用 build + preview：Vite 开发服务器会把 `public/hall-3d/index.html` 当模块入口解析，3D 馆在 `npm run dev`（5173）下会报 `Failed to resolve import "three/addons/..."`；`npm run dev` 只适合改普通页面。
+> 验收建议用 build + preview：Vite 开发服务器会把 `public/hall-3d/index.html` 当模块入口解析，3D 馆在 `pnpm dev`（5173）下会报 `Failed to resolve import "three/addons/..."`；`pnpm dev` 只适合改普通页面。
 
 后端（可选，展示端不依赖它也能独立运行）：
 
 ```bash
 # 1) 装后端依赖
-cd server
-npm install
+pnpm --dir server install
 
 # 2) 生成数据 bundle：必须在项目根目录执行（脚本要读展示端的 src/data）
-cd ..
-node server/tools/export-data.mjs
+pnpm data:export
 
 # 3) 建库导入并启动
-cd server
-npm run seed        # 建库并导入 46 件展品
-npm run dev         # http://127.0.0.1:3000/api
+pnpm --dir server seed      # 建库并导入 46 件展品
+pnpm --dir server dev       # http://127.0.0.1:3000/api
 ```
 
-> 后端详细启动步骤、演示账号与数据库说明见 `server/README.md`。本机演示用的是 3307 端口的便携 MySQL 实例；换自己的 MySQL 只需改 `server/.env`。
+> `seed` 依赖上一步生成的 `server/.tmp/data.bundle.mjs`；重新 `seed` 前先跑一次 `pnpm data:export`。后端详细启动步骤、演示账号与数据库说明见 `server/README.md`。本机演示用的是 3307 端口的便携 MySQL 实例；换自己的 MySQL 只需改 `server/.env`。
 
 PC 管理端（Vue 3 + Element Plus，需先启动后端）：
 
 ```bash
-cd admin
-npm install
-npm run dev      # http://127.0.0.1:5174
-npm run build    # 产出 admin/dist
+pnpm --dir admin install
+pnpm --dir admin dev        # http://127.0.0.1:5174
+pnpm --dir admin build      # 产出 admin/dist
 ```
 
 > 管理端开发服务器把 `/api`、`/uploads` 代理到 `127.0.0.1:3000`，把 `/images` 代理到展示端预览 `127.0.0.1:4173`（缩略图用）。演示账号 `demo / feiyi2026`（editor）或 `admin / feiyi2026`。
@@ -45,17 +44,31 @@ npm run build    # 产出 admin/dist
 移动端（uni-app，按 H5 编译；同样需要后端与 `/images` 预览服务）：
 
 ```bash
-cd mobile
-npm install
-npm run dev:h5    # http://127.0.0.1:5175
-npm run build:h5  # 产出 dist/build/h5
+pnpm --dir mobile install
+pnpm --dir mobile dev:h5      # http://127.0.0.1:5175
+pnpm --dir mobile build:h5    # 产出 dist/build/h5
 ```
 
 > Windows 下可以直接双击根目录的 `start-preview.bat`：首次会自动安装依赖并构建，然后启动预览服务并打开 `http://localhost:4173/`。3D 展馆地址为 `http://localhost:4173/hall-3d`。
 >
 > 如果只想单独看 3D 展厅，可以直接双击 `public/hall-3d/index.html`。它是单文件 Three.js 页面，不依赖 Vue 开发服务器，但需要联网加载 CDN 依赖。
 
-> Node.js 建议 18+（本项目已在 Node 22 下验证）。
+## 整体结构
+
+```text
+.
+├─ src/                 展示端源码（Vue 3）：views / components / composables / data / router
+├─ public/              静态资源：images、audio、video、models、geo、hall-3d、viewer-3d
+├─ server/              后端（Express + MySQL）：src、sql/schema.sql、tools、test
+├─ admin/               管理端（Vue 3 + Element Plus）
+├─ mobile/              移动端（uni-app，H5 编译）
+├─ tools/               构建与素材生成脚本（一次性脚本归档在 tools/one-off/）
+├─ docs/                课程文档、原型与验收证据（docs/evidence/）
+├─ dist/                展示端构建产物（pnpm build 生成，不入库）
+└─ package.json         展示端依赖与脚本（另在 server/、admin/、mobile/ 各有一个 package.json）
+```
+
+> 2026-12-12 整理说明：旧版「深度讲解」12 个无引用文件已移到项目外归档目录 `../lingnan-archive-20261212`；`tools/` 下 8 个一次性文案脚本已移入 `tools/one-off/`；4 个包统一迁移到 pnpm 9 并删除 package-lock.json（旧锁文件保留在整理前备份与 Git 历史中）；`server` 补声明 `esbuild`。详见 `docs/整理报告.md`。
 
 ## 2026-12 增补（v2）
 
@@ -205,7 +218,7 @@ npm run build:h5  # 产出 dist/build/h5
 - **色板**：`tailwind.config.js` 新增 `ihred`（50–800）与 `ihblue`（700–900）。上一版的 `zhusha` / `gold` 色板与 `.seal` / `.frame-mat` / `.rule-ornament` / `.lattice` / `.vertical-label` / `.tag` / `.label-plate` / `.silk-button-outline` 仍保留在配置与样式表中（首页深色互动单元仍在用其中一部分），已不再被主要页面引用。
 - **视觉对齐（2026-12-12）**：把全站字号、留白、卡片与强调色收成一套。页面主标题统一 `.ih-title` 30/40，板块标题统一 26/32（首页新增 `.ih-title-sm`，`SectionTitle` 同步降档），层级为「页面 40 ＞ 板块 32 ＞ 小节 20—22」；内页统一 `.ih-page-pad` 顶部留白与 `.ih-crumb` 面包屑；导语统一 `.ih-lead` 14.5/2.05；内容卡统一 `.ih-card-static`（白底轻阴影、不位移），地图城市面板、小游戏小识、关于页保护卡与「本展 / 参考资料」都并入；小游戏里的暖棕链接（`text-zheshi-600` / `ring-zheshi-400`）全部换成官网朱红 `ihred`；首页五段统一 `py-16 md:py-24`，去掉多余 section 分隔线，四段板块标题同档 26/32。
 
-> 已知踩坑：改动 `tailwind.config.js` 新增颜色后，dev server 不会热重载配置，`main.css` 里的 `@apply` 会报 `The bg-xxx class does not exist`（HTTP 500），必须重启 dev server；`npm run build` 不受影响。
+> 已知踩坑：改动 `tailwind.config.js` 新增颜色后，dev server 不会热重载配置，`main.css` 里的 `@apply` 会报 `The bg-xxx class does not exist`（HTTP 500），必须重启 dev server；`pnpm build` 不受影响。
 
 ## 目录结构
 
@@ -299,7 +312,7 @@ public/
 - 数据：46 件展品、139 张补充图、21 市、54 条申报地、10 门类，由 `tools/seed.mjs` 从展示端 `src/data` 直接导入，slug 与前端一一对应。
 - 账号：`admin / feiyi2026`（admin）、`demo / feiyi2026`（editor）、`viewer / feiyi2026`（user）。
 - 六项安全：预编译参数化、用户字段白名单、错误码统一且不泄露堆栈、`pageSize` 上限 50、JWT + 角色双层校验、全局 120 次 / 分钟限流（登录 5 次）。
-- 自测：`cd server && npm test` 跑 40 条，覆盖越权、注入、XSS 转义、上传类型、分页截断与 429；结果写入 `docs/evidence/api-selftest.txt`，报告见 `docs/09-接口自测报告.md`。
+- 自测：`pnpm --dir server test` 跑 40 条，覆盖越权、注入、XSS 转义、上传类型、分页截断与 429；结果写入 `docs/evidence/api-selftest.txt`，报告见 `docs/09-接口自测报告.md`。
 
 ## PC 管理端（Vue 3 + Element Plus）
 
@@ -309,7 +322,7 @@ public/
 - 图片：抽屉内上传补充图（多图、单张 5 MB、最多 6 张），可「设为封面」、上移 / 下移（`PATCH /api/images/:id` 交换 sort）、删除。
 - 鉴权：登录拿 JWT 存 `localStorage`（`ln_admin_token`），axios 拦截器带 Bearer；401 清会话跳登录；`viewer` 账号只能看看板。
 - 视觉：Element Plus 主色改 `#a81418`，侧栏深黛青 `#1b211f` 配红色「粤」印章，宋体标题与展示端同一套气质。
-- 开发端口 5174，`npm run build` 产出 `admin/dist`。
+- 开发端口 5174，`pnpm --dir admin build` 产出 `admin/dist`。
 
 ## 移动端（uni-app，H5 编译）
 
@@ -474,6 +487,8 @@ public/
 - 页脚已注明参考来源、非商业用途与「AI 生成内容：三维低模与讲解语音」；3D 馆为独立 iframe 页，馆内角标尚未添加。正式上线前请替换为已授权素材。
 
 ## 已验证项
+
+> 以下为各阶段验收记录原文（写于 npm 时期）。命令与当前等价：`npm install` → `pnpm install`，`npm run build` → `pnpm build`，`npm test` → `pnpm --dir server test`。
 
 - `npm run build` 通过（主包与分包体积见 `docs/evidence/build-log.txt`）；`public/audio/xiaoyue/` 47 段讲解音频共约 `3.03 MB`（welcome + 4 个展台 + 42 幅挂画），逐字时间轴 47 条，末字与全文字数一致。
 - 3D 展馆：`/hall-3d` 的 iframe 正常加载，Three.js 画布 `1440 × 823`，加载遮罩关闭，无 console / page error；顶部五项导航在 768 / 1024 / 1280 px 无溢出，移动端菜单包含五项。

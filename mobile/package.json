@@ -16,5 +16,9 @@
   "devDependencies": {
     "@dcloudio/vite-plugin-uni": "3.0.0-5030920261208003",
     "vite": "5.2.8"
-  }
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "packageManager": "pnpm@9.15.9"
 }
