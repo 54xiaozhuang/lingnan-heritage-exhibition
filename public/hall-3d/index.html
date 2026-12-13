@@ -45,6 +45,19 @@
     #hint .more { display: none; }
   }
 
+  /* 左下角 AI 生成标识（右下角被数字人占用） */
+  #aiNotice {
+    position: fixed; left: 16px; bottom: 14px; z-index: 12; pointer-events: none;
+    padding: 6px 10px; font-size: 11px; line-height: 1.65; letter-spacing: .04em;
+    color: rgba(226, 216, 200, .72); background: rgba(30, 26, 22, .42);
+    border-left: 2px solid rgba(201, 169, 110, .55); backdrop-filter: blur(3px);
+    max-width: 46vw;
+  }
+  #aiNotice b { font-weight: 500; color: rgba(240, 231, 216, .82); }
+  @media (max-width: 640px) {
+    #aiNotice { left: 10px; bottom: 10px; font-size: 9.5px; padding: 5px 8px; max-width: 62vw; }
+  }
+
   /* 现在点击展台会弹出详情窗口，旧的原位提示框已不再使用 */
 
   /* ============ 展品详情弹窗（左三维 / 右文字） ============ */
@@ -139,6 +152,10 @@
 <body>
 
 <div id="stage"></div>
+
+<div id="aiNotice">
+  <b>AI 生成内容</b>：三维低模（混元 3D）· 讲解语音（edge-tts）· 仅作课程演示，非文物扫描或真人录音
+</div>
 
 <div id="hint">
   <b>漫游提示</b>
