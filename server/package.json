@@ -24,7 +24,6 @@
   "engines": {
     "node": ">=20.0.0"
   },
-  "packageManager": "pnpm@9.15.9",
   "devDependencies": {
     "esbuild": "^0.21.5"
   }

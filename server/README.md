@@ -29,18 +29,18 @@ server/
 
 ```bash
 # 以下命令在项目根目录执行
-pnpm --dir server install
+npm --prefix server install
 
 # 1) 准备 MySQL（本机演示实例 3307，root 空密码）
 #    如果用自己的 MySQL，改 .env 的 DB_PORT / DB_PASSWORD 即可
 # 2) 生成数据 bundle：必须在项目根目录执行（脚本要读展示端的 src/data）
-pnpm data:export
+npm run data:export
 # 3) 建库导入并启动
-pnpm --dir server seed
-pnpm --dir server dev        # 或 pnpm --dir server start，http://127.0.0.1:3000/api
+npm --prefix server run seed
+npm --prefix server run dev        # 或 npm --prefix server run start，http://127.0.0.1:3000/api
 ```
 
-> `seed` 读取第 2 步生成的 `server/.tmp/data.bundle.mjs`，重新 seed 前先执行一次 `pnpm data:export`。
+> `seed` 读取第 2 步生成的 `server/.tmp/data.bundle.mjs`，重新 seed 前先执行一次 `npm run data:export`。
 
 健康检查：`GET http://127.0.0.1:3000/api/health` → `{ "code": 0, "data": { "status": "ok", "db": "up" } }`
 
@@ -79,10 +79,10 @@ pnpm --dir server dev        # 或 pnpm --dir server start，http://127.0.0.1:30
 ## 自测
 
 ```bash
-pnpm --dir server test    # 40 条，需后端已启动在 3000
+npm --prefix server test    # 40 条，需后端已启动在 3000
 ```
 
-自测会写入测试用户、下架展品与评论；演示前执行 `pnpm data:export` 后 `pnpm --dir server seed` 重置。
+自测会写入测试用户、下架展品与评论；演示前执行 `npm run data:export` 后 `npm --prefix server run seed` 重置。
 
 ## 常见问题
 

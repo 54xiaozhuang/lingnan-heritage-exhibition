@@ -1,4 +1,4 @@
-接口自测 2026-12-12T13:17:10.812Z  base=http://127.0.0.1:3000/api
+接口自测 2026-12-13T06:26:57.146Z  base=http://127.0.0.1:3000/api
 [PASS] 01 健康检查 /api/health -> status=200
 [PASS] 02 注册新用户 -> status=200
 [PASS] 03 注册响应不返回 password_hash
@@ -34,7 +34,7 @@
 [PASS] 33 取消收藏 -> total=0
 [PASS] 34 未带文件上传返回 40001 -> status=400
 [PASS] 35 非图片类型被拒绝 -> status=400
-[PASS] 36 上传图片并被静态访问 -> url=/uploads/1797081430531-35a37369-7e9f-4a8a-aaf9-18e0e6fba78f.jpg http=200
+[PASS] 36 上传图片并被静态访问 -> url=/uploads/1797143216899-2a8fe1a6-6a82-4201-986f-6ec13d546322.jpg http=200
 [PASS] 37 删除补充图 -> status=200
 [PASS] 38 统计接口 editor 可用、user 403 -> total=47 user=403
 [PASS] 39 未知接口返回 40401 -> status=404

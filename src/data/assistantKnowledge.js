@@ -1,4 +1,4 @@
-import { categories, exhibits } from '@/data/exhibits'
+import { categories, exhibits } from './exhibits'
 
 const categoryNames = categories.filter((item) => item !== '全部')
 
