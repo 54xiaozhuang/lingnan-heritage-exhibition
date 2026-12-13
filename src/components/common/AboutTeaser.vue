@@ -15,7 +15,7 @@ const stats = [
       <div v-reveal>
         <div class="bg-white p-2 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_18px_36px_-26px_rgba(0,0,0,0.4)]">
           <ExhibitImage
-            src="/images/huishu.jpg"
+            src="/images/huishu.webp"
             alt="岭南古建筑墙面上的灰塑浮雕，灰白塑形与青砖相映"
             ratio="4/3"
             position="center"

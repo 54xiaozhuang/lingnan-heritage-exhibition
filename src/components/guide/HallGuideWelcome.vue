@@ -400,7 +400,7 @@ onBeforeUnmount(() => {
 
         <div class="flex items-start gap-2 border-b border-[#6f7f7a]/20" :class="compact ? 'px-3 py-2' : 'px-4 py-3'">
           <span class="guide-avatar relative grid shrink-0 place-items-center overflow-hidden rounded-full border border-zheshi-300/30 bg-miwhite-100" :class="compact ? 'h-5 w-5' : 'mt-0.5 h-7 w-7'">
-            <img :src="'/images/guide-avatar.jpg'" alt="" class="h-full w-full object-cover" />
+            <img :src="'/images/guide-avatar.webp'" alt="" class="h-full w-full object-cover" />
             <span class="absolute bottom-0 right-0 h-1.5 w-1.5 rounded-full border border-[#dfe4e1] bg-[#9fb996]" aria-hidden="true"></span>
           </span>
           <div class="min-w-0 flex-1">
@@ -492,7 +492,7 @@ onBeforeUnmount(() => {
           ref="guideVideo"
           class="guide-character guide-character-video block w-full select-none"
           :class="{ 'is-speaking': performing, 'is-idle': !performing }"
-          poster="/images/guide-loop-start-silver.png"
+          poster="/images/guide-loop-start-silver.webp"
           muted
           loop
           playsinline
@@ -506,7 +506,7 @@ onBeforeUnmount(() => {
         </video>
         <img
           v-else
-          src="/images/guide-loop-start-silver.png"
+          src="/images/guide-loop-start-silver.webp"
           alt="小粤全身像"
           class="guide-character block w-full select-none"
           :class="{ 'is-speaking': performing, 'is-idle': !performing }"

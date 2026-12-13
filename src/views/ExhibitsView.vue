@@ -33,7 +33,7 @@ const stats = [
       <div class="grid lg:grid-cols-[0.9fr_1.1fr]">
         <div class="relative min-h-[240px] lg:min-h-[430px]">
           <img
-            src="/images/hero-field.jpg"
+            src="/images/hero-field.webp"
             alt=""
             aria-hidden="true"
             class="absolute inset-0 h-full w-full object-cover object-center [filter:saturate(0.5)_brightness(0.78)]"

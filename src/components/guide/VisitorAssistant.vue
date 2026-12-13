@@ -16,8 +16,8 @@ const props = defineProps({
   },
 })
 
-const avatar = `${import.meta.env.BASE_URL}images/guide-avatar.jpg`
-const portrait = `${import.meta.env.BASE_URL}images/guide-avatar.jpg`
+const avatar = `${import.meta.env.BASE_URL}images/guide-avatar.webp`
+const portrait = `${import.meta.env.BASE_URL}images/guide-avatar.webp`
 const headVideo = `${import.meta.env.BASE_URL}video/guide-head.mp4`
 const audioBase = `${import.meta.env.BASE_URL}audio/assistant`
 const MUTE_KEY = 'lingnan-assistant-muted'

@@ -8,7 +8,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "粤绣",
     "sub": "传统美术 · 广州 / 潮州",
-    "image": "yuexiu.jpg",
+    "image": "yuexiu.webp",
     "slug": "yuexiu"
   },
   {
@@ -18,7 +18,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "佛山剪纸",
     "sub": "传统美术 · 佛山",
-    "image": "jianzhi.jpg",
+    "image": "jianzhi.webp",
     "slug": "foshan-jianzhi"
   },
   {
@@ -28,7 +28,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "灰塑",
     "sub": "传统美术 · 广州 / 珠三角",
-    "image": "huishu.jpg",
+    "image": "huishu.webp",
     "slug": "huishu"
   },
   {
@@ -38,7 +38,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "广州榄雕",
     "sub": "传统美术 · 广州增城",
-    "image": "lvandiao.jpg",
+    "image": "lvandiao.webp",
     "slug": "lvandiao"
   },
   {
@@ -48,7 +48,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "新会葵艺",
     "sub": "传统美术 · 江门新会",
-    "image": "xinhui-kuiyi.jpg",
+    "image": "xinhui-kuiyi.webp",
     "slug": "xinhui-kuiyi"
   },
   {
@@ -58,7 +58,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "雷州石狗",
     "sub": "传统美术 · 湛江雷州",
-    "image": "leizhou-shigou.jpg",
+    "image": "leizhou-shigou.webp",
     "slug": "leizhou-shigou"
   },
   {
@@ -68,7 +68,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "潮州嵌瓷",
     "sub": "传统美术 · 潮州 / 潮汕",
-    "image": "chaozhou-qianci.jpg",
+    "image": "chaozhou-qianci.webp",
     "slug": "chaozhou-qianci"
   },
   {
@@ -78,7 +78,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "佛山木版年画",
     "sub": "传统美术 · 佛山",
-    "image": "foshan-nianhua.jpg",
+    "image": "foshan-nianhua.webp",
     "slug": "foshan-nianhua"
   },
   {
@@ -88,7 +88,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "大吴泥塑",
     "sub": "传统美术 · 潮州潮安 · 浮洋大吴",
-    "image": "dawu-nisu.jpg",
+    "image": "dawu-nisu.webp",
     "slug": "dawu-nisu"
   },
   {
@@ -98,7 +98,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "广州玉雕",
     "sub": "传统美术 · 广州荔湾",
-    "image": "guangzhou-yudiao.jpg",
+    "image": "guangzhou-yudiao.webp",
     "slug": "guangzhou-yudiao"
   },
   {
@@ -108,7 +108,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "东莞千角灯",
     "sub": "传统美术 · 东莞莞城",
-    "image": "qianjiaodeng.jpg",
+    "image": "qianjiaodeng.webp",
     "slug": "qianjiaodeng"
   },
   {
@@ -118,7 +118,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "潮州抽纱",
     "sub": "传统美术 · 潮州 / 潮汕",
-    "image": "chaozhou-chousha.jpg",
+    "image": "chaozhou-chousha.webp",
     "slug": "chaozhou-chousha"
   },
   {
@@ -128,7 +128,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "新会陈皮炮制技艺",
     "sub": "传统医药 · 江门新会",
-    "image": "xinhui-chenpi.jpg",
+    "image": "xinhui-chenpi.webp",
     "slug": "xinhui-chenpi"
   },
   {
@@ -138,7 +138,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "香云纱",
     "sub": "传统技艺 · 佛山顺德",
-    "image": "xiangyunsha.jpg",
+    "image": "xiangyunsha.webp",
     "slug": "xiangyunsha"
   },
   {
@@ -148,7 +148,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "阳江漆器",
     "sub": "传统技艺 · 广东阳江",
-    "image": "yangjiang-lacquer.jpg",
+    "image": "yangjiang-lacquer.webp",
     "slug": "yangjiang-lacquer"
   },
   {
@@ -158,7 +158,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "枫溪通花瓷",
     "sub": "传统技艺 · 潮州枫溪",
-    "image": "fengxi-tonghua.jpg",
+    "image": "fengxi-tonghua.webp",
     "slug": "fengxi-tonghua"
   },
   {
@@ -168,7 +168,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "广式硬木家具",
     "sub": "传统技艺 · 广州",
-    "image": "guangshi-jiaju.jpg",
+    "image": "guangshi-jiaju.webp",
     "slug": "guangshi-jiaju"
   },
   {
@@ -178,7 +178,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "罗定皱纱鱼腐",
     "sub": "传统技艺 · 云浮罗定",
-    "image": "luoding-yufu.jpg",
+    "image": "luoding-yufu.webp",
     "slug": "luoding-yufu"
   },
   {
@@ -188,7 +188,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "粤剧",
     "sub": "传统戏剧 · 广州 / 佛山 / 港澳",
-    "image": "yueju.jpg",
+    "image": "yueju.webp",
     "slug": "yueju"
   },
   {
@@ -198,7 +198,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "潮剧",
     "sub": "传统戏剧 · 汕头 / 潮州",
-    "image": "chaoju.jpg",
+    "image": "chaoju.webp",
     "slug": "chaoju"
   },
   {
@@ -208,7 +208,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "高州木偶戏",
     "sub": "传统戏剧 · 茂名高州",
-    "image": "gaozhou-muou.jpg",
+    "image": "gaozhou-muou.webp",
     "slug": "gaozhou-muou"
   },
   {
@@ -218,7 +218,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "正字戏",
     "sub": "传统戏剧 · 汕尾陆丰",
-    "image": "zhengzixi.jpg",
+    "image": "zhengzixi.webp",
     "slug": "zhengzixi"
   },
   {
@@ -228,7 +228,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "紫金花朝戏",
     "sub": "传统戏剧 · 河源紫金",
-    "image": "huachao-xi.jpg",
+    "image": "huachao-xi.webp",
     "slug": "huachao-xi"
   },
   {
@@ -238,7 +238,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "广东音乐",
     "sub": "传统音乐 · 广州 / 台山",
-    "image": "guangdong-music.jpg",
+    "image": "guangdong-music.webp",
     "slug": "guangdong-music"
   },
   {
@@ -248,7 +248,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "潮州音乐",
     "sub": "传统音乐 · 潮州 / 汕头",
-    "image": "chaozhou-music.jpg",
+    "image": "chaozhou-music.webp",
     "slug": "chaozhou-music"
   },
   {
@@ -258,7 +258,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "梅州客家山歌",
     "sub": "传统音乐 · 梅州",
-    "image": "meizhou-shange.jpg",
+    "image": "meizhou-shange.webp",
     "slug": "meizhou-shange"
   },
   {
@@ -268,7 +268,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "惠东渔歌",
     "sub": "传统音乐 · 惠州惠东",
-    "image": "huidong-yuge.jpg",
+    "image": "huidong-yuge.webp",
     "slug": "huidong-yuge"
   },
   {
@@ -278,7 +278,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "普宁英歌",
     "sub": "传统舞蹈 · 揭阳普宁",
-    "image": "yingge.jpg",
+    "image": "yingge.webp",
     "slug": "yingge"
   },
   {
@@ -288,7 +288,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "沙头角鱼灯舞",
     "sub": "传统舞蹈 · 深圳盐田",
-    "image": "shatoujiao-yudeng.jpg",
+    "image": "shatoujiao-yudeng.webp",
     "slug": "shatoujiao-yudeng"
   },
   {
@@ -298,7 +298,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "醉龙",
     "sub": "传统舞蹈 · 中山长洲",
-    "image": "zuilong.jpg",
+    "image": "zuilong.webp",
     "slug": "zuilong"
   },
   {
@@ -308,7 +308,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "潮州工夫茶艺",
     "sub": "民俗 · 潮州 / 潮汕",
-    "image": "chaozhou-tea.jpg",
+    "image": "chaozhou-tea.webp",
     "slug": "chaozhou-tea"
   },
   {
@@ -318,7 +318,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "斗门水上婚嫁",
     "sub": "民俗 · 珠海斗门",
-    "image": "doumen-hunjia.jpg",
+    "image": "doumen-hunjia.webp",
     "slug": "doumen-hunjia"
   },
   {
@@ -328,7 +328,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "瑶族耍歌堂",
     "sub": "民俗 · 清远连南",
-    "image": "shuagedang.jpg",
+    "image": "shuagedang.webp",
     "slug": "shuagedang"
   },
   {
@@ -338,7 +338,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "珠玑巷人南迁传说",
     "sub": "民间文学 · 韶关南雄",
-    "image": "zhuji-xiang.jpg",
+    "image": "zhuji-xiang.webp",
     "slug": "zhuji-xiang"
   },
   {
@@ -348,7 +348,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "五羊传说",
     "sub": "民间文学 · 广州",
-    "image": "wuyang-chuanshuo.jpg",
+    "image": "wuyang-chuanshuo.webp",
     "slug": "wuyang-chuanshuo"
   },
   {
@@ -358,7 +358,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "雷州歌",
     "sub": "民间文学 · 湛江雷州",
-    "image": "leizhou-ge.jpg",
+    "image": "leizhou-ge.webp",
     "slug": "leizhou-ge"
   },
   {
@@ -368,7 +368,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "粤曲",
     "sub": "曲艺 · 广州 / 佛山",
-    "image": "yuequ.jpg",
+    "image": "yuequ.webp",
     "slug": "yuequ"
   },
   {
@@ -378,7 +378,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "木鱼歌",
     "sub": "曲艺 · 东莞",
-    "image": "muyuge.jpg",
+    "image": "muyuge.webp",
     "slug": "muyuge"
   },
   {
@@ -388,7 +388,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "龙舟说唱",
     "sub": "曲艺 · 佛山顺德",
-    "image": "longzhou-shouchang.jpg",
+    "image": "longzhou-shouchang.webp",
     "slug": "longzhou-shouchang"
   },
   {
@@ -398,7 +398,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "咏春拳",
     "sub": "传统体育、游艺与杂技 · 佛山",
-    "image": "yongchun.jpg",
+    "image": "yongchun.webp",
     "slug": "yongchun"
   },
   {
@@ -408,7 +408,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "蔡李佛拳",
     "sub": "传统体育、游艺与杂技 · 江门新会",
-    "image": "cailifo.jpg",
+    "image": "cailifo.webp",
     "slug": "cailifo"
   },
   {
@@ -418,7 +418,7 @@ window.HALL_WALL_FRAMES = [
     "y": 2.15,
     "name": "赛龙舟",
     "sub": "传统体育、游艺与杂技 · 东莞",
-    "image": "sailongzhou.jpg",
+    "image": "sailongzhou.webp",
     "slug": "sailongzhou"
   }
 ]
@@ -442,7 +442,7 @@ window.HALL_EXHIBITS = [
       "钉金绣",
       "百鸟朝凤"
     ],
-    "image": "yuexiu.jpg"
+    "image": "yuexiu.webp"
   },
   {
     "slug": "foshan-jianzhi",
@@ -462,7 +462,7 @@ window.HALL_EXHIBITS = [
       "刻刀",
       "民俗"
     ],
-    "image": "jianzhi.jpg"
+    "image": "jianzhi.webp"
   },
   {
     "slug": "huishu",
@@ -482,7 +482,7 @@ window.HALL_EXHIBITS = [
       "祠堂",
       "立体塑形"
     ],
-    "image": "huishu.jpg"
+    "image": "huishu.webp"
   },
   {
     "slug": "lvandiao",
@@ -502,7 +502,7 @@ window.HALL_EXHIBITS = [
       "微雕",
       "乌榄"
     ],
-    "image": "lvandiao.jpg"
+    "image": "lvandiao.webp"
   },
   {
     "slug": "xinhui-kuiyi",
@@ -522,7 +522,7 @@ window.HALL_EXHIBITS = [
       "火画扇",
       "蒲葵"
     ],
-    "image": "xinhui-kuiyi.jpg"
+    "image": "xinhui-kuiyi.webp"
   },
   {
     "slug": "leizhou-shigou",
@@ -542,7 +542,7 @@ window.HALL_EXHIBITS = [
       "狗图腾",
       "玄武岩"
     ],
-    "image": "leizhou-shigou.jpg"
+    "image": "leizhou-shigou.webp"
   },
   {
     "slug": "chaozhou-qianci",
@@ -563,7 +563,7 @@ window.HALL_EXHIBITS = [
       "屋脊戏台",
       "不褪色"
     ],
-    "image": "chaozhou-qianci.jpg"
+    "image": "chaozhou-qianci.webp"
   },
   {
     "slug": "foshan-nianhua",
@@ -584,7 +584,7 @@ window.HALL_EXHIBITS = [
       "红丹",
       "华南年味"
     ],
-    "image": "foshan-nianhua.jpg"
+    "image": "foshan-nianhua.webp"
   },
   {
     "slug": "dawu-nisu",
@@ -605,7 +605,7 @@ window.HALL_EXHIBITS = [
       "三大泥塑",
       "彩绘开脸"
     ],
-    "image": "dawu-nisu.jpg"
+    "image": "dawu-nisu.webp"
   },
   {
     "slug": "guangzhou-yudiao",
@@ -626,7 +626,7 @@ window.HALL_EXHIBITS = [
       "镂空通雕",
       "玉球"
     ],
-    "image": "guangzhou-yudiao.jpg"
+    "image": "guangzhou-yudiao.webp"
   },
   {
     "slug": "qianjiaodeng",
@@ -647,7 +647,7 @@ window.HALL_EXHIBITS = [
       "宫灯",
       "莞城"
     ],
-    "image": "qianjiaodeng.jpg"
+    "image": "qianjiaodeng.webp"
   },
   {
     "slug": "chaozhou-chousha",
@@ -668,7 +668,7 @@ window.HALL_EXHIBITS = [
       "中西合璧",
       "通花台布"
     ],
-    "image": "chaozhou-chousha.jpg"
+    "image": "chaozhou-chousha.webp"
   },
   {
     "slug": "xinhui-chenpi",
@@ -689,7 +689,7 @@ window.HALL_EXHIBITS = [
       "药食同源",
       "广陈皮"
     ],
-    "image": "xinhui-chenpi.jpg"
+    "image": "xinhui-chenpi.webp"
   },
   {
     "slug": "xiangyunsha",
@@ -709,7 +709,7 @@ window.HALL_EXHIBITS = [
       "晒莨",
       "莨绸"
     ],
-    "image": "xiangyunsha.jpg"
+    "image": "xiangyunsha.webp"
   },
   {
     "slug": "yangjiang-lacquer",
@@ -729,7 +729,7 @@ window.HALL_EXHIBITS = [
       "皮胎漆箱",
       "腰果漆"
     ],
-    "image": "yangjiang-lacquer.jpg"
+    "image": "yangjiang-lacquer.webp"
   },
   {
     "slug": "fengxi-tonghua",
@@ -750,7 +750,7 @@ window.HALL_EXHIBITS = [
       "瓷花",
       "潮州瓷"
     ],
-    "image": "fengxi-tonghua.jpg"
+    "image": "fengxi-tonghua.webp"
   },
   {
     "slug": "guangshi-jiaju",
@@ -771,7 +771,7 @@ window.HALL_EXHIBITS = [
       "云石镶嵌",
       "广作"
     ],
-    "image": "guangshi-jiaju.jpg"
+    "image": "guangshi-jiaju.webp"
   },
   {
     "slug": "luoding-yufu",
@@ -792,7 +792,7 @@ window.HALL_EXHIBITS = [
       "冷油慢炸",
       "地理标志"
     ],
-    "image": "luoding-yufu.jpg"
+    "image": "luoding-yufu.webp"
   },
   {
     "slug": "yueju",
@@ -813,7 +813,7 @@ window.HALL_EXHIBITS = [
       "南派武功",
       "省港澳"
     ],
-    "image": "yueju.jpg"
+    "image": "yueju.webp"
   },
   {
     "slug": "chaoju",
@@ -834,7 +834,7 @@ window.HALL_EXHIBITS = [
       "二四谱",
       "丑角"
     ],
-    "image": "chaoju.jpg"
+    "image": "chaoju.webp"
   },
   {
     "slug": "gaozhou-muou",
@@ -855,7 +855,7 @@ window.HALL_EXHIBITS = [
       "木偶腔",
       "高州白话"
     ],
-    "image": "gaozhou-muou.jpg"
+    "image": "gaozhou-muou.webp"
   },
   {
     "slug": "zhengzixi",
@@ -876,7 +876,7 @@ window.HALL_EXHIBITS = [
       "提纲戏",
       "脸谱"
     ],
-    "image": "zhengzixi.jpg"
+    "image": "zhengzixi.webp"
   },
   {
     "slug": "huachao-xi",
@@ -897,7 +897,7 @@ window.HALL_EXHIBITS = [
       "扇花",
       "客家话"
     ],
-    "image": "huachao-xi.jpg"
+    "image": "huachao-xi.webp"
   },
   {
     "slug": "guangdong-music",
@@ -918,7 +918,7 @@ window.HALL_EXHIBITS = [
       "加花",
       "粤乐"
     ],
-    "image": "guangdong-music.jpg"
+    "image": "guangdong-music.webp"
   },
   {
     "slug": "chaozhou-music",
@@ -939,7 +939,7 @@ window.HALL_EXHIBITS = [
       "弦诗乐",
       "活五调"
     ],
-    "image": "chaozhou-music.jpg"
+    "image": "chaozhou-music.webp"
   },
   {
     "slug": "meizhou-shange",
@@ -960,7 +960,7 @@ window.HALL_EXHIBITS = [
       "驳尾",
       "松口腔"
     ],
-    "image": "meizhou-shange.jpg"
+    "image": "meizhou-shange.webp"
   },
   {
     "slug": "huidong-yuge",
@@ -981,7 +981,7 @@ window.HALL_EXHIBITS = [
       "答歌",
       "徵调式"
     ],
-    "image": "huidong-yuge.jpg"
+    "image": "huidong-yuge.webp"
   },
   {
     "slug": "yingge",
@@ -1002,7 +1002,7 @@ window.HALL_EXHIBITS = [
       "双槌",
       "脸谱"
     ],
-    "image": "yingge.jpg"
+    "image": "yingge.webp"
   },
   {
     "slug": "shatoujiao-yudeng",
@@ -1023,7 +1023,7 @@ window.HALL_EXHIBITS = [
       "沙栏吓",
       "深港"
     ],
-    "image": "shatoujiao-yudeng.jpg"
+    "image": "shatoujiao-yudeng.webp"
   },
   {
     "slug": "zuilong",
@@ -1044,7 +1044,7 @@ window.HALL_EXHIBITS = [
       "三星鼓点",
       "浴佛节"
     ],
-    "image": "zuilong.jpg"
+    "image": "zuilong.webp"
   },
   {
     "slug": "chaozhou-tea",
@@ -1064,7 +1064,7 @@ window.HALL_EXHIBITS = [
       "关公巡城",
       "凤凰单丛"
     ],
-    "image": "chaozhou-tea.jpg"
+    "image": "chaozhou-tea.webp"
   },
   {
     "slug": "doumen-hunjia",
@@ -1085,7 +1085,7 @@ window.HALL_EXHIBITS = [
       "咸水歌",
       "叹家姐"
     ],
-    "image": "doumen-hunjia.jpg"
+    "image": "doumen-hunjia.webp"
   },
   {
     "slug": "shuagedang",
@@ -1106,7 +1106,7 @@ window.HALL_EXHIBITS = [
       "长鼓舞",
       "排瑶"
     ],
-    "image": "shuagedang.jpg"
+    "image": "shuagedang.webp"
   },
   {
     "slug": "zhuji-xiang",
@@ -1127,7 +1127,7 @@ window.HALL_EXHIBITS = [
       "三十三姓",
       "珠玑古巷"
     ],
-    "image": "zhuji-xiang.jpg"
+    "image": "zhuji-xiang.webp"
   },
   {
     "slug": "wuyang-chuanshuo",
@@ -1148,7 +1148,7 @@ window.HALL_EXHIBITS = [
       "穗城",
       "屈大均"
     ],
-    "image": "wuyang-chuanshuo.jpg"
+    "image": "wuyang-chuanshuo.webp"
   },
   {
     "slug": "leizhou-ge",
@@ -1169,7 +1169,7 @@ window.HALL_EXHIBITS = [
       "姑娘歌",
       "榜歌"
     ],
-    "image": "leizhou-ge.jpg"
+    "image": "leizhou-ge.webp"
   },
   {
     "slug": "yuequ",
@@ -1190,7 +1190,7 @@ window.HALL_EXHIBITS = [
       "子喉",
       "茶楼歌坛"
     ],
-    "image": "yuequ.jpg"
+    "image": "yuequ.webp"
   },
   {
     "slug": "muyuge",
@@ -1211,7 +1211,7 @@ window.HALL_EXHIBITS = [
       "雅唱",
       "俗唱"
     ],
-    "image": "muyuge.jpg"
+    "image": "muyuge.webp"
   },
   {
     "slug": "longzhou-shouchang",
@@ -1232,7 +1232,7 @@ window.HALL_EXHIBITS = [
       "爆肚",
       "数白榄"
     ],
-    "image": "longzhou-shouchang.jpg"
+    "image": "longzhou-shouchang.webp"
   },
   {
     "slug": "yongchun",
@@ -1253,7 +1253,7 @@ window.HALL_EXHIBITS = [
       "寸劲",
       "八斩刀"
     ],
-    "image": "yongchun.jpg"
+    "image": "yongchun.webp"
   },
   {
     "slug": "cailifo",
@@ -1274,7 +1274,7 @@ window.HALL_EXHIBITS = [
       "十大拳首",
       "鸿胜馆"
     ],
-    "image": "cailifo.jpg"
+    "image": "cailifo.webp"
   },
   {
     "slug": "sailongzhou",
@@ -1295,6 +1295,6 @@ window.HALL_EXHIBITS = [
       "采青",
       "招景"
     ],
-    "image": "sailongzhou.jpg"
+    "image": "sailongzhou.webp"
   }
 ]

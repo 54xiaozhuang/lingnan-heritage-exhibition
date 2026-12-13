@@ -20,21 +20,21 @@ export const newExhibits2 = [
     origin:
       '清康熙年间，沙栏吓村吴氏从博罗迁到沙头角，把中原元宵张灯与海上捕捞经验结合，创出鱼灯舞。鱼有寓意：黄鳢角象征欺压渔民的海盗，众鱼象征团结抗争的渔民。2006 年入深圳市级、广东省级名录，2008 年以“灯舞（沙头角鱼灯舞）”列入第二批国家级非遗，是深圳当时唯一的民间舞蹈类国家级项目。中英街一街两边，鱼灯舞也是深港同胞的精神纽带。',
     keywords: ['鱼灯', '低马步', '沙栏吓', '深港'],
-    cover: asset('shatoujiao-yudeng.jpg'),
+    cover: asset('shatoujiao-yudeng.webp'),
     coverAlt: '沙头角鱼灯舞表演，舞者举着发光的鱼灯在舞台排开',
     gallery: [
       {
-        src: asset('shatoujiao-yudeng.jpg'),
+        src: asset('shatoujiao-yudeng.webp'),
         alt: '沙头角鱼灯舞多人举灯起舞',
         caption: '鱼灯舞进校园演出 · 群鱼列阵｜图片来源：公开资料（课程演示）',
       },
       {
-        src: asset('shatoujiao-yudeng-2.jpg'),
+        src: asset('shatoujiao-yudeng-2.webp'),
         alt: '沙头角鱼灯节舞台，鱼灯与龙柱',
         caption: '沙头角鱼灯节现场 · 龙柱与蓝布围出海底｜图片来源：公开资料（课程演示）',
       },
       {
-        src: asset('shatoujiao-yudeng-3.jpg'),
+        src: asset('shatoujiao-yudeng-3.webp'),
         alt: '夜晚庭院中的鱼灯群',
         caption: '夜间鱼灯 · 烛光透出鱼身｜图片来源：公开资料（课程演示）',
       },
@@ -64,21 +64,21 @@ export const newExhibits2 = [
     origin:
       '斗门地处珠江三角洲西南端水乡，疍民舟楫为家，婚俗随水而成，清代嘉庆、道光以后随沙田开发而定型。婚俗随婚嫁关系辐射到中山、江门、佛山等水乡。2008 年列入第二批国家级非遗。近年斗门办集体婚礼，花船巡游 2000 米河道，18 对新人以水为媒、以船接亲。',
     keywords: ['疍家', '花船', '咸水歌', '叹家姐'],
-    cover: asset('doumen-hunjia.jpg'),
+    cover: asset('doumen-hunjia.webp'),
     coverAlt: '斗门水上婚嫁花船队伍在河涌上行进',
     gallery: [
       {
-        src: asset('doumen-hunjia.jpg'),
+        src: asset('doumen-hunjia.webp'),
         alt: '斗门水上婚嫁花船队列',
         caption: '花船迎亲 · 河涌上的婚船队列｜图片来源：公开资料（课程演示）',
       },
       {
-        src: asset('doumen-hunjia-2.jpg'),
+        src: asset('doumen-hunjia-2.webp'),
         alt: '新娘站在花船船头，撑红伞',
         caption: '新娘登花船 · 大妗姐撑红伞｜图片来源：公开资料（课程演示）',
       },
       {
-        src: asset('doumen-hunjia-3.jpg'),
+        src: asset('doumen-hunjia-3.webp'),
         alt: '水上婚嫁船队与两岸人群',
         caption: '接亲船队穿村而过｜图片来源：公开资料（课程演示）',
       },
@@ -108,21 +108,21 @@ export const newExhibits2 = [
     origin:
       '明嘉靖年间形成于潮汕，由南戏传入与本地潮腔、民歌结合而成；传统剧目 2000 多个，《荔镜记》《苏六娘》《刘明珠》为代表，折子戏《扫窗会》《杨令婆辩十本》《闹钗》被称为“百花潮中三块宝石”。1950 年代姚璇秋等开创繁荣期。2006 年列入第一批国家级非遗，汕头市、潮州市申报。',
     keywords: ['潮州方言', '帮声', '二四谱', '丑角'],
-    cover: asset('chaoju.jpg'),
+    cover: asset('chaoju.webp'),
     coverAlt: '潮剧舞台，4 位演员着戏服表演',
     gallery: [
       {
-        src: asset('chaoju.jpg'),
+        src: asset('chaoju.webp'),
         alt: '潮剧《陈三五娘》类剧目舞台照',
         caption: '潮剧传统戏舞台 · 生旦丑同台｜图片来源：公开资料（课程演示）',
       },
       {
-        src: asset('chaoju-2.jpg'),
+        src: asset('chaoju-2.webp'),
         alt: '潮剧群戏场面',
         caption: '潮剧群戏 · 绣花戏服与绣帐｜图片来源：公开资料（课程演示）',
       },
       {
-        src: asset('chaoju-3.jpg'),
+        src: asset('chaoju-3.webp'),
         alt: '潮剧净角特写，勾脸戴盔',
         caption: '净角脸谱与盔头｜图片来源：公开资料（课程演示）',
       },
@@ -152,21 +152,21 @@ export const newExhibits2 = [
     origin:
       '明万历年间由福建布袋戏传入高州，融合当地山歌与戏曲，形成高州木偶。剧目多取历史演义、公案小说、民间传奇，传统剧目数百种。高州 28 个镇街中 23 个有木偶班，被称为“木偶之乡”。2006 年列入第一批国家级非遗，国家级传承人曹章玲。',
     keywords: ['杖头木偶', '单人班', '木偶腔', '高州白话'],
-    cover: asset('gaozhou-muou.jpg'),
+    cover: asset('gaozhou-muou.webp'),
     coverAlt: '高州木偶戏戏台，围幕内多个木偶同台',
     gallery: [
       {
-        src: asset('gaozhou-muou.jpg'),
+        src: asset('gaozhou-muou.webp'),
         alt: '高州木偶戏传习所舞台',
         caption: '木偶戏传习所演出 · 一米高围幕作台｜图片来源：公开资料（课程演示）',
       },
       {
-        src: asset('gaozhou-muou-2.jpg'),
+        src: asset('gaozhou-muou-2.webp'),
         alt: '两个彩绘木偶头特写',
         caption: '木偶头雕刻与彩绘｜图片来源：公开资料（课程演示）',
       },
       {
-        src: asset('gaozhou-muou-3.jpg'),
+        src: asset('gaozhou-muou-3.webp'),
         alt: '冼太庙前木偶戏展演',
         caption: '年例期间的木偶戏展演｜图片来源：公开资料（课程演示）',
       },
@@ -196,21 +196,21 @@ export const newExhibits2 = [
     origin:
       '宋代随福建、潮州沿海渔民南迁传入惠东，流行于港口、巽寮、稔山、盐洲一带。旧时疍民漂泊海上，以歌自娱解忧，后融入节庆、祭祀、婚丧。嗳嗳调吸收白字戏拖腔，唉唉调（苦调）糅合妈祖庙乐。2008 年列入第二批国家级非遗，是全国渔歌中首个国家级项目。',
     keywords: ['疍民', '福佬话', '答歌', '徵调式'],
-    cover: asset('huidong-yuge.jpg'),
+    cover: asset('huidong-yuge.webp'),
     coverAlt: '惠东渔歌，4 位渔家女在渔船上演唱',
     gallery: [
       {
-        src: asset('huidong-yuge.jpg'),
+        src: asset('huidong-yuge.webp'),
         alt: '渔家女在船上唱歌',
         caption: '渔船上的渔歌演唱｜图片来源：公开资料（课程演示）',
       },
       {
-        src: asset('huidong-yuge-2.jpg'),
+        src: asset('huidong-yuge-2.webp'),
         alt: '老传承人在船头领唱',
         caption: '传承人李福泰与渔家女对歌｜图片来源：公开资料（课程演示）',
       },
       {
-        src: asset('huidong-yuge-3.jpg'),
+        src: asset('huidong-yuge-3.webp'),
         alt: '舞台上的渔歌对唱',
         caption: '舞台化的渔歌对唱｜图片来源：公开资料（课程演示）',
       },
@@ -240,21 +240,21 @@ export const newExhibits2 = [
     origin:
       '元末明初从温州、弋阳传入闽南、岭南，明洪武初年随碣石卫戍兵传入陆丰碣石。传统剧目 2600 多个，文戏 160 多个有唱腔。陆丰市正字戏传承保护中心是全国唯一的专业剧团，1992 年获“天下第一团”称号。2006 年列入第一批国家级非遗。',
     keywords: ['南戏', '正音曲', '提纲戏', '脸谱'],
-    cover: asset('zhengzixi.jpg'),
+    cover: asset('zhengzixi.webp'),
     coverAlt: '正字戏舞台，演员着靠甲列阵',
     gallery: [
       {
-        src: asset('zhengzixi.jpg'),
+        src: asset('zhengzixi.webp'),
         alt: '正字戏《辕门射戟》舞台照',
         caption: '正字戏《辕门射戟》· 靠甲列阵｜图片来源：公开资料（课程演示）',
       },
       {
-        src: asset('zhengzixi-2.jpg'),
+        src: asset('zhengzixi-2.webp'),
         alt: '正字戏《张飞闯辕门》',
         caption: '《张飞闯辕门》· 抖靠旗｜图片来源：公开资料（课程演示）',
       },
       {
-        src: asset('zhengzixi-3.jpg'),
+        src: asset('zhengzixi-3.webp'),
         alt: '正字戏脸谱特写',
         caption: '正字戏脸谱｜图片来源：公开资料（课程演示）',
       },
@@ -284,21 +284,21 @@ export const newExhibits2 = [
     origin:
       '明清紫金“神朝”乐舞盛行，艺人仪式后加唱轶闻趣事，谐趣花俏，与肃穆的神朝形成对照，遂称“花朝”。最盛时紫金有 19 个戏班、百余名艺人，流行于粤东 10 多个客家县。1958 年成立紫金县花朝戏剧团，2010 年曾登上海世博会舞台。2006 年列入第一批国家级非遗。',
     keywords: ['神朝', '三小戏', '扇花', '客家话'],
-    cover: asset('huachao-xi.jpg'),
+    cover: asset('huachao-xi.webp'),
     coverAlt: '花朝戏《卖杂货》舞台，小生小旦小丑三人',
     gallery: [
       {
-        src: asset('huachao-xi.jpg'),
+        src: asset('huachao-xi.webp'),
         alt: '花朝戏《卖杂货》剧照',
         caption: '《卖杂货》· 小生、小旦、小丑｜图片来源：公开资料（课程演示）',
       },
       {
-        src: asset('huachao-xi-2.jpg'),
+        src: asset('huachao-xi-2.webp'),
         alt: '花朝戏《梁祝》选段',
         caption: '《梁祝》选段 · 花朝歌舞｜图片来源：公开资料（课程演示）',
       },
       {
-        src: asset('huachao-xi-3.jpg'),
+        src: asset('huachao-xi-3.webp'),
         alt: '花朝戏在上海世博园演出',
         caption: '2010 年上海世博会宝钢大舞台演出｜图片来源：公开资料（课程演示）',
       },
@@ -328,21 +328,21 @@ export const newExhibits2 = [
     origin:
       '排瑶（八排瑶）世代相传，始于唐、形成于宋，明洪武年间已具规模。2006 年列入第一批国家级非遗。耍歌堂兼有祭祖、庆丰收、赛歌、交友的功能，也是瑶族服饰、长鼓、瑶歌的集中展示。',
     keywords: ['盘王节', '过九州', '长鼓舞', '排瑶'],
-    cover: asset('shuagedang.jpg'),
+    cover: asset('shuagedang.webp'),
     coverAlt: '连南瑶族耍歌堂，百人长鼓舞',
     gallery: [
       {
-        src: asset('shuagedang.jpg'),
+        src: asset('shuagedang.webp'),
         alt: '瑶族村民在晒坪跳长鼓舞',
         caption: '耍歌堂 · 百人长鼓｜图片来源：公开资料（课程演示）',
       },
       {
-        src: asset('shuagedang-2.jpg'),
+        src: asset('shuagedang-2.webp'),
         alt: '长鼓舞者腾跃特写',
         caption: '长鼓舞 · 腾跃转身｜图片来源：公开资料（课程演示）',
       },
       {
-        src: asset('shuagedang-3.jpg'),
+        src: asset('shuagedang-3.webp'),
         alt: '歌堂坪上的长鼓队',
         caption: '歌堂坪 · 长鼓队列阵｜图片来源：公开资料（课程演示）',
       },
@@ -372,21 +372,21 @@ export const newExhibits2 = [
     origin:
       '源于宋代，盛于明清，原为农历四月八浴佛节庙堂祭龙后的“转龙”仪式，后发展成道具舞蹈。流行于长洲、张溪、沙溪、大涌、濠头，随中山籍移民传到澳门。2008 年列入国家级非遗扩展名录，长洲黄氏大宗祠为传承基地。',
     keywords: ['木龙', '醉拳', '三星鼓点', '浴佛节'],
-    cover: asset('zuilong.jpg'),
+    cover: asset('zuilong.webp'),
     coverAlt: '醉龙舞队举木龙起舞，红裤黑衫',
     gallery: [
       {
-        src: asset('zuilong.jpg'),
+        src: asset('zuilong.webp'),
         alt: '醉龙舞群像',
         caption: '醉龙舞 · 群龙起舞｜图片来源：公开资料（课程演示）',
       },
       {
-        src: asset('zuilong-2.jpg'),
+        src: asset('zuilong-2.webp'),
         alt: '舞者高举龙头',
         caption: '举龙头 · 醉步腾跃｜图片来源：公开资料（课程演示）',
       },
       {
-        src: asset('zuilong-3.jpg'),
+        src: asset('zuilong-3.webp'),
         alt: '舞者手持木龙近景',
         caption: '手持木龙 · 形醉意不醉｜图片来源：公开资料（课程演示）',
       },
@@ -416,21 +416,21 @@ export const newExhibits2 = [
     origin:
       '始创于元大德年间，清乾隆年间工艺成熟、行销南粤。罗定处泷江流域，鲮鱼肥美，是这道菜的基础。2010 年获国家地理标志产品保护，2018 年列入广东省第七批省级非遗。当地婚嫁、添丁、进宅、贺寿必备，取“鱼腐”谐音“愈富”、团圆美满之意。',
     keywords: ['鲮鱼', '鱼胶', '冷油慢炸', '地理标志'],
-    cover: asset('luoding-yufu.jpg'),
+    cover: asset('luoding-yufu.webp'),
     coverAlt: '刚出锅的罗定皱纱鱼腐，滤网上金黄圆球',
     gallery: [
       {
-        src: asset('luoding-yufu.jpg'),
+        src: asset('luoding-yufu.webp'),
         alt: '滤网中的皱纱鱼腐',
         caption: '刚出锅的鱼腐 · 表皮起皱｜图片来源：公开资料（课程演示）',
       },
       {
-        src: asset('luoding-yufu-2.jpg'),
+        src: asset('luoding-yufu-2.webp'),
         alt: '皱纱鱼腐成品近景',
         caption: '皱纱鱼腐 · 薄如蝉翼｜图片来源：公开资料（课程演示）',
       },
       {
-        src: asset('luoding-yufu-3.jpg'),
+        src: asset('luoding-yufu-3.webp'),
         alt: '鱼腐摆盘配青菜',
         caption: '宴席上的鱼腐 · 配时蔬｜图片来源：公开资料（课程演示）',
       },

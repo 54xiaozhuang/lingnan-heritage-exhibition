@@ -39,7 +39,7 @@ const headerStats = [
     <!-- 页头：深色影像底，沿用清单页的版式 -->
     <section class="relative overflow-hidden bg-daiqing-950" aria-label="展陈脉络">
       <img
-        src="/images/duanyan.jpg"
+        src="/images/duanyan.webp"
         alt=""
         aria-hidden="true"
         class="absolute inset-0 h-full w-full object-cover object-center [filter:saturate(0.35)_brightness(0.55)]"

@@ -43,7 +43,7 @@ onBeforeUnmount(() => {
     <div class="absolute inset-x-0 -top-[8%] h-[116%] will-change-transform" aria-hidden="true">
       <img
         ref="bgRef"
-        src="/images/hero-field.jpg"
+        src="/images/hero-field.webp"
         alt=""
         aria-hidden="true"
         fetchpriority="high"

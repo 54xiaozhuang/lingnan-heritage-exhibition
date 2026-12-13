@@ -10,7 +10,7 @@ const stitches = [
   <section id="interactive" class="relative scroll-mt-24 overflow-hidden bg-daiqing-900" aria-labelledby="interactive-title">
     <!-- 以粤绣金线特写作低对比背景 -->
     <img
-      src="/images/yuexiu-detail.jpg"
+      src="/images/yuexiu-detail.webp"
       alt=""
       aria-hidden="true"
       loading="lazy"

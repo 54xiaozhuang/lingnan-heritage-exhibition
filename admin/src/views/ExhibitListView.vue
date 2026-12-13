@@ -353,7 +353,7 @@ onMounted(async () => {
           </div>
 
           <el-form-item label="封面路径">
-            <el-input v-model="form.cover" placeholder="/images/yuexiu.jpg 或上传后从补充图设为封面" />
+            <el-input v-model="form.cover" placeholder="/images/yuexiu.webp 或上传后从补充图设为封面" />
           </el-form-item>
           <div v-if="form.cover" class="cover-preview">
             <el-image :src="form.cover" fit="cover" style="width: 96px; height: 120px" />
