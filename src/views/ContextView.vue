@@ -176,7 +176,7 @@ const headerStats = [
           title-id="inheritors-title"
           eyebrow="Inheritors · 传承人"
           title="十四位，十个门类"
-          desc="只收中国非物质文化遗产网、广东省非遗保护中心公开名录可查的传承人。从艺年数未见权威数据的，字段留「【待核】」。"
+          desc="只收中国非物质文化遗产网、广东省非遗保护中心公开名录可查的传承人。从艺年数未见权威数据的，暂不展示该字段。"
         />
 
         <div class="mt-10 grid gap-5 md:grid-cols-2">
@@ -204,11 +204,9 @@ const headerStats = [
                 <dt class="text-ink-500">认定</dt>
                 <dd class="mt-0.5 text-ink-700">{{ person.level }}</dd>
               </div>
-              <div>
+              <div v-if="person.years">
                 <dt class="text-ink-500">从艺</dt>
-                <dd class="mt-0.5" :class="person.years === '【待核】' ? 'text-ihred-600' : 'text-ink-700'">
-                  {{ person.years }}
-                </dd>
+                <dd class="mt-0.5 text-ink-700">{{ person.years }}</dd>
               </div>
             </dl>
 
@@ -227,7 +225,7 @@ const headerStats = [
       </section>
 
       <p class="mt-14 border-t border-ink-900/10 pt-5 text-[11px] leading-[1.9] text-ink-500">
-        数据来源：中国非物质文化遗产网（ihchina.cn）、广东省文化和旅游厅公布名录、广东省文化馆非遗保护中心传承人库。标「【待核】」的字段为暂未查到可引用公开数据的项，入库前需按官方名录复核；「（概述）」为据公开报道整理的口述大意，非逐字引语。
+        数据来源：中国非物质文化遗产网（ihchina.cn）、广东省文化和旅游厅公布名录、广东省文化馆非遗保护中心传承人库；「（概述）」为据公开报道整理的口述大意，非逐字引语。
       </p>
     </div>
   </div>

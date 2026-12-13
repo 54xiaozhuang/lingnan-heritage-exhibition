@@ -44,9 +44,11 @@ const login = async (username, password) => api('POST', '/auth/login', { body: {
 // 2. 注册
 const uname = `selftest_${Date.now().toString().slice(-8)}`
 let userToken = ''
+let userId = 0
 {
   const r = await api('POST', '/auth/register', { body: { username: uname, password: 'test123456', nickname: '自测用户' } })
   userToken = r.body?.data?.token || ''
+  userId = r.body?.data?.user?.id || 0
   record('02 注册新用户', r.status === 200 && r.body?.code === 0 && Boolean(userToken), `status=${r.status}`)
   record('03 注册响应不返回 password_hash', !JSON.stringify(r.body).includes('password_hash'), '')
 }
@@ -235,7 +237,48 @@ let commentId = 0
   record('39 未知接口返回 40401', nf.status === 404 && nf.body?.code === 40401, `status=${nf.status}`)
 }
 
-// 16. 登录限流（放最后，前面已消耗 3 次）
+// 16. 评论可见性：登录用户能看到自己的待审留言，游客看不到
+{
+  const uname2 = `selftest2_${Date.now().toString().slice(-8)}`
+  const reg = await api('POST', '/auth/register', { body: { username: uname2, password: 'test123456', nickname: '待审留言用户' } })
+  const token2 = reg.body?.data?.token || ''
+  const posted = await api('POST', '/exhibits/guangcai/comments', { token: token2, body: { content: '待审可见性测试' } })
+  const pendingId = posted.body?.data?.id || 0
+
+  const mineRes = await api('GET', '/exhibits/guangcai/comments?pageSize=50', { token: token2 })
+  const mineItem = mineRes.body?.data?.list?.find((c) => c.id === pendingId)
+  record('40 登录用户可见自己的待审评论', mineRes.status === 200 && mineItem?.status === 'pending', `found=${Boolean(mineItem)} status=${mineItem?.status}`)
+
+  const guestRes = await api('GET', '/exhibits/guangcai/comments?pageSize=50')
+  const guestItem = guestRes.body?.data?.list?.find((c) => c.id === pendingId)
+  record('41 游客看不到待审评论', guestRes.status === 200 && !guestItem, `found=${Boolean(guestItem)}`)
+}
+
+// 17. 用户管理（admin 专属）
+{
+  const adminLogin = await login('admin', 'feiyi2026')
+  const adminToken = adminLogin.body?.data?.token || ''
+  const adminId = adminLogin.body?.data?.user?.id || 0
+
+  const list = await api('GET', '/admin/users?pageSize=50', { token: adminToken })
+  const editorList = await api('GET', '/admin/users', { token: editorToken })
+  record('42 admin 可查看用户列表', list.status === 200 && list.body?.data?.total >= 3, `total=${list.body?.data?.total}`)
+  record('43 editor 访问用户列表返回 40301', editorList.status === 403 && editorList.body?.code === 40301, `status=${editorList.status}`)
+
+  const disable = await api('PATCH', `/admin/users/${userId}`, { token: adminToken, body: { status: 0 } })
+  const blocked = await login(uname, 'test123456')
+  const enable = await api('PATCH', `/admin/users/${userId}`, { token: adminToken, body: { status: 1 } })
+  record('44 停用用户后无法登录', disable.status === 200 && blocked.status === 401, `disable=${disable.status} login=${blocked.status}`)
+  record('45 重新启用用户', enable.status === 200 && enable.body?.data?.status === 1, `status=${enable.body?.data?.status}`)
+
+  const self = await api('PATCH', `/admin/users/${adminId}`, { token: adminToken, body: { status: 0 } })
+  record('46 管理员不能停用自己', self.status === 400 && self.body?.code === 40001, `status=${self.status}`)
+
+  const badRole = await api('PATCH', `/admin/users/${userId}`, { token: adminToken, body: { role: 'root' } })
+  record('47 非法角色被拒绝', badRole.status === 400 && badRole.body?.code === 40001, `status=${badRole.status}`)
+}
+
+// 18. 登录限流（放最后，前面已消耗多次）
 {
   let hit = null
   for (let i = 0; i < 8; i += 1) {
@@ -245,7 +288,7 @@ let commentId = 0
       break
     }
   }
-  record('40 登录连续请求触发 42901', hit?.status === 429 && hit?.body?.code === 42901, `status=${hit?.status} code=${hit?.body?.code}`)
+  record('48 登录连续请求触发 42901', hit?.status === 429 && hit?.body?.code === 42901, `status=${hit?.status} code=${hit?.body?.code}`)
 }
 
 const summary = `接口自测 ${new Date().toISOString()}  base=${BASE}\n${results.join('\n')}\n\n合计 ${pass + fail} / 通过 ${pass} / 失败 ${fail}\n`

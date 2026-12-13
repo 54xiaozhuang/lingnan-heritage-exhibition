@@ -2,7 +2,7 @@ import { Router } from 'express'
 import { one, query } from '../db/pool.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
 import { badRequest, escapeHtml, notFound, ok, paged, parsePaging } from '../utils/response.js'
-import { auth, requireRole } from '../middleware/auth.js'
+import { auth, optionalAuth, requireRole } from '../middleware/auth.js'
 import { commentLimiter } from '../middleware/rateLimit.js'
 
 export const commentsRouter = Router()
@@ -10,18 +10,30 @@ export const adminCommentsRouter = Router()
 
 commentsRouter.get(
   '/exhibits/:slug/comments',
+  optionalAuth,
   asyncHandler(async (req, res) => {
     const exhibit = await one('SELECT id FROM exhibits WHERE slug = ? AND status = 1', [req.params.slug])
     if (!exhibit) throw notFound()
     const { page, pageSize, offset } = parsePaging(req.query)
-    const totalRow = await one("SELECT COUNT(*) AS n FROM comments WHERE exhibit_id = ? AND status = 'approved'", [exhibit.id])
+
+    // 游客只看审核通过；登录用户额外看到自己待审的留言
+    const mine = req.user?.id || 0
+    const where = mine
+      ? "(cm.status = 'approved' OR (cm.user_id = ? AND cm.status = 'pending'))"
+      : "cm.status = 'approved'"
+    const whereParams = mine ? [exhibit.id, mine] : [exhibit.id]
+
+    const totalRow = await one(
+      `SELECT COUNT(*) AS n FROM comments cm WHERE cm.exhibit_id = ? AND ${where}`,
+      whereParams,
+    )
     const rows = await query(
-      `SELECT cm.id, cm.content, cm.created_at AS createdAt, u.nickname, u.username
+      `SELECT cm.id, cm.content, cm.status, cm.created_at AS createdAt, u.nickname, u.username
        FROM comments cm JOIN users u ON u.id = cm.user_id
-       WHERE cm.exhibit_id = ? AND cm.status = 'approved'
+       WHERE cm.exhibit_id = ? AND ${where}
        ORDER BY cm.created_at DESC
        LIMIT ? OFFSET ?`,
-      [exhibit.id, pageSize, offset],
+      [...whereParams, pageSize, offset],
     )
     return ok(res, paged(rows, Number(totalRow.n), page, pageSize))
   }),

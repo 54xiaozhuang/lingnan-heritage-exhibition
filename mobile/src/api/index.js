@@ -10,6 +10,7 @@ function qs(params = {}) {
 
 export const api = {
   login: (data) => request('/auth/login', { method: 'POST', data }),
+  register: (data) => request('/auth/register', { method: 'POST', data }),
   me: () => request('/auth/me', { token: session.token }),
 
   categories: () => request('/categories'),

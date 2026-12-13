@@ -4,8 +4,10 @@ import { RouterView, useRoute } from 'vue-router'
 import AppNavbar from '@/components/layout/AppNavbar.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 import VisitorAssistant from '@/components/guide/VisitorAssistant.vue'
+import { useAuth } from '@/composables/useAuth'
 
 const route = useRoute()
+const { refresh: refreshAuth } = useAuth()
 // 3D 展馆为沉浸页：保留顶部导航，隐藏页脚、进度线与回顶按钮
 const immersive = computed(() => route.name === 'hall3d')
 
@@ -31,6 +33,8 @@ const onScroll = () => {
 
 onMounted(() => {
   measure()
+  // 本地 token 换回最新用户信息，失效则自动退出
+  refreshAuth()
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', onScroll)
 })

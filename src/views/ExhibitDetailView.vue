@@ -1,13 +1,34 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { exhibits } from '@/data/exhibits'
 import ExhibitImage from '@/components/exhibit/ExhibitImage.vue'
 import ImageViewer from '@/components/exhibit/ImageViewer.vue'
+import AuthModal from '@/components/common/AuthModal.vue'
+import { api } from '@/api/http'
+import { useAuth } from '@/composables/useAuth'
 
 const route = useRoute()
+const { isLoggedIn } = useAuth()
+
 const activeImage = ref(0)
 const viewerOpen = ref(false)
+
+// 后端详情：id / favorited / commentCount；后端未启动时为 null，页面照常浏览
+const remote = ref(null)
+const authOpen = ref(false)
+const favBusy = ref(false)
+const favNotice = ref('')
+let favTimer = 0
+
+const comments = ref([])
+const commentTotal = ref(0)
+const commentPage = ref(1)
+const commentLoading = ref(false)
+const commentBusy = ref(false)
+const commentText = ref('')
+const commentNotice = ref('')
+const commentError = ref('')
 
 const currentIndex = computed(() =>
   exhibits.findIndex((item) => item.slug === route.params.slug)
@@ -25,6 +46,8 @@ const nextExhibit = computed(() => {
 
 const hasGallery = computed(() => Boolean(exhibit.value?.gallery?.length))
 
+const favorited = computed(() => Boolean(remote.value?.favorited))
+
 // 新展品暂未配图：给一个占位条目，保证详情页结构完整
 const gallery = computed(() => {
   if (!exhibit.value) return []
@@ -40,14 +63,142 @@ const gallery = computed(() => {
 
 const activeGallery = computed(() => gallery.value[activeImage.value] || gallery.value[0])
 
-// 切换到另一件展品时重置视图
+// 后端存的是转义后的文本，展示前还原一次，Vue 插值本身不会再解析 HTML
+const decodeEntities = (text = '') =>
+  String(text)
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&')
+
+const showFavNotice = (message) => {
+  favNotice.value = message
+  window.clearTimeout(favTimer)
+  favTimer = window.setTimeout(() => {
+    favNotice.value = ''
+  }, 2600)
+}
+
+const loadRemote = async () => {
+  try {
+    remote.value = await api.exhibit(route.params.slug)
+  } catch (e) {
+    remote.value = null
+  }
+}
+
+const loadComments = async (page = 1, append = false) => {
+  if (!exhibit.value) return
+  commentLoading.value = true
+  commentError.value = ''
+  try {
+    const data = await api.comments(route.params.slug, { page, pageSize: 6 })
+    const list = (data.list || []).map((item) => ({
+      ...item,
+      content: decodeEntities(item.content),
+    }))
+    comments.value = append ? [...comments.value, ...list] : list
+    commentTotal.value = Number(data.total) || 0
+    commentPage.value = page
+  } catch (e) {
+    commentError.value = e.message
+  } finally {
+    commentLoading.value = false
+  }
+}
+
+const toggleFavorite = async () => {
+  if (!isLoggedIn.value) {
+    authOpen.value = true
+    return
+  }
+  if (favBusy.value) return
+
+  if (!remote.value?.id) await loadRemote()
+  if (!remote.value?.id) {
+    showFavNotice('后端未连接，暂时无法收藏')
+    return
+  }
+
+  favBusy.value = true
+  try {
+    if (remote.value.favorited) {
+      await api.removeFavorite(remote.value.id)
+      remote.value = { ...remote.value, favorited: false }
+      showFavNotice('已取消收藏')
+    } else {
+      await api.addFavorite(remote.value.id)
+      remote.value = { ...remote.value, favorited: true }
+      showFavNotice('已收藏，可在账户菜单的「我的收藏」查看')
+    }
+  } catch (e) {
+    showFavNotice(e.message)
+  } finally {
+    favBusy.value = false
+  }
+}
+
+const submitComment = async () => {
+  if (!isLoggedIn.value) {
+    authOpen.value = true
+    return
+  }
+  const text = commentText.value.trim()
+  if (!text) {
+    commentNotice.value = '先写点什么再提交'
+    return
+  }
+  if (text.length > 500) {
+    commentNotice.value = '留言不超过 500 字'
+    return
+  }
+
+  commentBusy.value = true
+  commentNotice.value = ''
+  try {
+    await api.postComment(route.params.slug, text)
+    commentText.value = ''
+    commentNotice.value = '已提交，审核通过后公开展示'
+    await loadComments(1)
+  } catch (e) {
+    commentNotice.value = e.message
+  } finally {
+    commentBusy.value = false
+  }
+}
+
+// 切换到另一件展品时重置视图与互动状态
 watch(
   () => route.params.slug,
   () => {
     activeImage.value = 0
     viewerOpen.value = false
-  }
+    remote.value = null
+    comments.value = []
+    commentTotal.value = 0
+    commentPage.value = 1
+    commentText.value = ''
+    commentNotice.value = ''
+    commentError.value = ''
+    loadRemote()
+    loadComments()
+  },
+  { immediate: true }
 )
+
+// 登录 / 退出后重新同步收藏与留言（登录后能看到自己的待审留言）
+watch(isLoggedIn, (loggedIn) => {
+  if (!exhibit.value) return
+  if (loggedIn) {
+    loadRemote()
+  } else if (remote.value) {
+    remote.value = { ...remote.value, favorited: false }
+  }
+  loadComments(1)
+})
+
+onBeforeUnmount(() => window.clearTimeout(favTimer))
 
 // 打开灯箱时同步当前影像，关闭后仍停留在同一张
 const openViewer = (index) => {
@@ -92,6 +243,36 @@ const openViewer = (index) => {
         <h1 class="ih-title mt-8 md:mt-10">{{ exhibit.name }}</h1>
         <p class="mt-3 text-center text-[12px] tracking-[0.2em] text-ink-500">
           {{ exhibit.roman }} · {{ exhibit.alias }}
+        </p>
+
+        <!-- 互动区：收藏与留言入口 -->
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            class="inline-flex items-center gap-2 border px-4 py-2 text-[12px] tracking-[0.14em] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ihred-400 disabled:cursor-wait disabled:opacity-60"
+            :class="
+              favorited
+                ? 'border-ihred-500/60 bg-ihred-500/5 text-ihred-600'
+                : 'border-ink-900/15 text-ink-600 hover:border-ihred-500/50 hover:text-ihred-600'
+            "
+            :aria-pressed="favorited"
+            :disabled="favBusy"
+            @click="toggleFavorite"
+          >
+            <span aria-hidden="true">{{ favorited ? '★' : '☆' }}</span>
+            {{ favorited ? '已收藏' : '收藏展品' }}
+          </button>
+
+          <a
+            href="#comments"
+            class="inline-flex items-center gap-2 border border-ink-900/15 px-4 py-2 text-[12px] tracking-[0.14em] text-ink-600 transition-colors duration-300 hover:border-ihred-500/50 hover:text-ihred-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ihred-400"
+          >
+            观展留言
+            <span class="font-serif text-[11px] text-ink-500">{{ commentTotal }}</span>
+          </a>
+        </div>
+        <p v-if="favNotice" class="mt-3 text-center text-[11px] tracking-[0.08em] text-ihred-600" role="status">
+          {{ favNotice }}
         </p>
 
         <!-- 虚线键值表 -->
@@ -287,6 +468,96 @@ const openViewer = (index) => {
             </div>
           </div>
         </div>
+
+        <!-- 观展留言 -->
+        <section id="comments" class="mx-auto mt-16 max-w-4xl scroll-mt-28 border-t border-dashed border-ink-900/15 pt-10">
+          <div class="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 class="ih-section-head">
+              <span class="ih-emblem" aria-hidden="true"></span>
+              观展留言
+              <span class="ml-2 font-serif text-[13px] font-normal tracking-normal text-ink-500">{{ commentTotal }}</span>
+            </h2>
+            <p class="text-[11px] tracking-[0.06em] text-ink-500">
+              {{ isLoggedIn ? '已登录，可发表留言' : '登录后可发表留言' }}
+            </p>
+          </div>
+
+          <p class="mt-3 text-[11.5px] leading-[1.9] text-ink-500">
+            留言需登录，提交后由管理员审核，通过后公开展示；同一展品 1 分钟内限 1 条。
+          </p>
+
+          <div class="mt-5 bg-white p-4 md:p-5">
+            <textarea
+              v-model="commentText"
+              rows="4"
+              maxlength="500"
+              class="w-full resize-y border border-ink-900/15 bg-miwhite-50 px-3.5 py-3 text-[13.5px] leading-[1.9] text-ink-800 placeholder:text-ink-500/60 focus:border-ihred-500 focus:outline-none focus:ring-1 focus:ring-ihred-500/30"
+              :placeholder="isLoggedIn ? '说说你看到的细节，或想追问的工艺问题（1—500 字）' : '登录后即可写下你的观展感受'"
+              :aria-label="`为${exhibit.name}写留言`"
+            ></textarea>
+
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <span class="text-[11px] tracking-[0.04em] text-ink-500">
+                {{ commentText.length }} / 500
+              </span>
+              <button
+                type="button"
+                class="border border-ihred-500 bg-ihred-500 px-5 py-2 text-[12px] tracking-[0.16em] text-white transition-colors duration-300 hover:bg-ihred-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ihred-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-wait disabled:opacity-60"
+                :disabled="commentBusy"
+                @click="submitComment"
+              >
+                {{ commentBusy ? '提交中…' : isLoggedIn ? '提交留言' : '登录后留言' }}
+              </button>
+            </div>
+
+            <p v-if="commentNotice" class="mt-3 text-[12px] leading-relaxed text-ihred-600" role="status">
+              {{ commentNotice }}
+            </p>
+          </div>
+
+          <div v-if="commentError" class="mt-5 border border-ihred-500/20 bg-ihred-500/5 px-4 py-3 text-[12px] leading-relaxed text-ihred-700" role="alert">
+            {{ commentError }}
+          </div>
+
+          <div class="mt-7 space-y-3">
+            <p v-if="commentLoading && !comments.length" class="py-8 text-center text-[12.5px] text-ink-500">
+              正在加载留言…
+            </p>
+            <p v-else-if="!comments.length" class="py-8 text-center text-[12.5px] text-ink-500">
+              还没有留言，来做第一个观展记录。
+            </p>
+
+            <article
+              v-for="comment in comments"
+              :key="comment.id"
+              class="border border-ink-900/8 bg-white px-4 py-4 md:px-5"
+            >
+              <header class="flex flex-wrap items-baseline justify-between gap-2">
+                <span class="font-serif text-[14px] tracking-[0.06em] text-ink-800">
+                  {{ comment.nickname || comment.username }}
+                </span>
+                <time class="text-[11px] tracking-[0.06em] text-ink-500">
+                  {{ String(comment.createdAt).slice(0, 10) }}
+                </time>
+              </header>
+              <p class="mt-2 whitespace-pre-line text-[13.5px] leading-[1.95] text-ink-700">{{ comment.content }}</p>
+              <p v-if="comment.status === 'pending'" class="mt-2 text-[11px] tracking-[0.06em] text-ihred-600">
+                待审核，仅自己可见
+              </p>
+            </article>
+          </div>
+
+          <div v-if="comments.length < commentTotal" class="mt-6 text-center">
+            <button
+              type="button"
+              class="border border-ink-900/15 px-5 py-2 text-[12px] tracking-[0.14em] text-ink-600 transition-colors duration-300 hover:border-ihred-500/50 hover:text-ihred-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ihred-400 disabled:cursor-wait disabled:opacity-60"
+              :disabled="commentLoading"
+              @click="loadComments(commentPage + 1, true)"
+            >
+              {{ commentLoading ? '加载中…' : '加载更多留言' }}
+            </button>
+          </div>
+        </section>
       </div>
     </div>
 
@@ -297,5 +568,7 @@ const openViewer = (index) => {
       :images="gallery"
       @close="viewerOpen = false"
     />
+
+    <AuthModal :open="authOpen" @close="authOpen = false" />
   </div>
 </template>

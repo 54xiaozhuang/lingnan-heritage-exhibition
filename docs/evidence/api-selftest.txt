@@ -1,4 +1,4 @@
-接口自测 2026-12-13T06:26:57.146Z  base=http://127.0.0.1:3000/api
+接口自测 2026-12-13T11:44:19.910Z  base=http://127.0.0.1:3000/api
 [PASS] 01 健康检查 /api/health -> status=200
 [PASS] 02 注册新用户 -> status=200
 [PASS] 03 注册响应不返回 password_hash
@@ -34,10 +34,18 @@
 [PASS] 33 取消收藏 -> total=0
 [PASS] 34 未带文件上传返回 40001 -> status=400
 [PASS] 35 非图片类型被拒绝 -> status=400
-[PASS] 36 上传图片并被静态访问 -> url=/uploads/1797143216899-2a8fe1a6-6a82-4201-986f-6ec13d546322.jpg http=200
+[PASS] 36 上传图片并被静态访问 -> url=/uploads/1797162259473-264e7fb6-04eb-47db-859c-7f855c829bbe.jpg http=200
 [PASS] 37 删除补充图 -> status=200
 [PASS] 38 统计接口 editor 可用、user 403 -> total=47 user=403
 [PASS] 39 未知接口返回 40401 -> status=404
-[PASS] 40 登录连续请求触发 42901 -> status=429 code=42901
+[PASS] 40 登录用户可见自己的待审评论 -> found=true status=pending
+[PASS] 41 游客看不到待审评论 -> found=false
+[PASS] 42 admin 可查看用户列表 -> total=5
+[PASS] 43 editor 访问用户列表返回 40301 -> status=403
+[PASS] 44 停用用户后无法登录 -> disable=200 login=401
+[PASS] 45 重新启用用户 -> status=1
+[PASS] 46 管理员不能停用自己 -> status=400
+[PASS] 47 非法角色被拒绝 -> status=400
+[PASS] 48 登录连续请求触发 42901 -> status=429 code=42901
 
-合计 40 / 通过 40 / 失败 0
+合计 48 / 通过 48 / 失败 0

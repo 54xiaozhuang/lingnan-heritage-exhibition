@@ -1,5 +1,5 @@
 <script setup>
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { DEMO_ACCOUNT, useAuth } from '@/composables/useAuth'
 
 const props = defineProps({
@@ -7,22 +7,31 @@ const props = defineProps({
 })
 const emit = defineEmits(['close'])
 
-const { login } = useAuth()
+const { login, register } = useAuth()
 
 const dialog = ref(null)
 const accountInput = ref(null)
+const nicknameInput = ref(null)
 const passwordInput = ref(null)
+const confirmInput = ref(null)
 const submitButton = ref(null)
 
+const mode = ref('login')
 const account = ref('')
+const nickname = ref('')
 const password = ref('')
+const confirm = ref('')
 const showPassword = ref(false)
 const error = ref('')
 const submitting = ref(false)
 const filled = ref(false)
 
+const USERNAME_RE = /^[A-Za-z0-9_]{3,20}$/
+
 let lastFocus = null
 let locked = false
+
+const isRegister = computed(() => mode.value === 'register')
 
 const getFocusable = () =>
   dialog.value
@@ -96,8 +105,11 @@ watch(
       lockPage()
       window.addEventListener('keydown', onKeydown)
 
+      mode.value = 'login'
       account.value = ''
+      nickname.value = ''
       password.value = ''
+      confirm.value = ''
       showPassword.value = false
       error.value = ''
       submitting.value = false
@@ -112,6 +124,17 @@ watch(
 )
 
 onBeforeUnmount(cleanup)
+
+const switchMode = async (next) => {
+  if (mode.value === next) return
+  mode.value = next
+  error.value = ''
+  filled.value = false
+  password.value = ''
+  confirm.value = ''
+  await nextTick()
+  accountInput.value?.focus()
+}
 
 const fillDemo = async () => {
   account.value = DEMO_ACCOUNT.account
@@ -129,17 +152,39 @@ const submit = async () => {
   const name = account.value.trim()
 
   if (!name || !password.value) {
-    error.value = '请填写账号和密码'
+    error.value = isRegister.value ? '请填写用户名和密码' : '请填写账号和密码'
     accountInput.value?.focus()
     return
   }
 
+  if (isRegister.value) {
+    if (!USERNAME_RE.test(name)) {
+      error.value = '用户名需 3—20 位字母、数字或下划线'
+      accountInput.value?.focus()
+      return
+    }
+    if (password.value.length < 6 || password.value.length > 32) {
+      error.value = '密码需 6—32 位'
+      passwordInput.value?.focus()
+      return
+    }
+    if (password.value !== confirm.value) {
+      error.value = '两次输入的密码不一致'
+      confirmInput.value?.focus()
+      return
+    }
+  }
+
   submitting.value = true
   try {
-    await login(name, password.value)
+    if (isRegister.value) {
+      await register({ username: name, password: password.value, nickname: nickname.value.trim() })
+    } else {
+      await login(name, password.value)
+    }
     emit('close')
   } catch (e) {
-    error.value = e instanceof Error ? e.message : '登录失败，请稍后再试'
+    error.value = e instanceof Error ? e.message : '提交失败，请稍后再试'
     accountInput.value?.focus()
   } finally {
     submitting.value = false
@@ -167,7 +212,7 @@ const submit = async () => {
           <button
             type="button"
             class="absolute right-4 top-4 grid h-9 w-9 place-items-center text-ink-500 transition-colors duration-300 hover:text-zheshi-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zheshi-400"
-            aria-label="关闭登录窗口"
+            aria-label="关闭账户窗口"
             @click="close"
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -176,26 +221,65 @@ const submit = async () => {
           </button>
 
           <p class="eyebrow">Account · 观展账户</p>
-          <h2 id="auth-title" class="mt-4 font-serif text-[30px] leading-tight tracking-[0.12em] text-ink-900">
-            登录
+
+          <div class="mt-5 flex border-b border-ink-900/10" role="tablist" aria-label="登录或注册">
+            <button
+              type="button"
+              class="relative -mb-px border-b-2 px-4 py-2 text-[12px] tracking-[0.16em] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zheshi-400"
+              :class="!isRegister ? 'border-zheshi-600 text-ink-900' : 'border-transparent text-ink-500 hover:text-ink-800'"
+              role="tab"
+              :aria-selected="!isRegister"
+              @click="switchMode('login')"
+            >
+              登录
+            </button>
+            <button
+              type="button"
+              class="relative -mb-px border-b-2 px-4 py-2 text-[12px] tracking-[0.16em] transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zheshi-400"
+              :class="isRegister ? 'border-zheshi-600 text-ink-900' : 'border-transparent text-ink-500 hover:text-ink-800'"
+              role="tab"
+              :aria-selected="isRegister"
+              @click="switchMode('register')"
+            >
+              注册
+            </button>
+          </div>
+
+          <h2 id="auth-title" class="mt-5 font-serif text-[30px] leading-tight tracking-[0.12em] text-ink-900">
+            {{ isRegister ? '注册' : '登录' }}
           </h2>
           <p id="auth-desc" class="mt-4 text-[12.5px] leading-[1.95] text-ink-500">
-            <span class="block">登录后可参与评论留言。</span>
-            <span class="block">评论区暂未开放，当前仅作账户界面演示。</span>
+            <span v-if="!isRegister" class="block">登录后可发表观展留言、收藏展品。</span>
+            <span v-if="!isRegister" class="block">留言经管理员审核后公开展示。</span>
+            <span v-if="isRegister" class="block">注册后自动登录，可直接参与留言与收藏。</span>
+            <span v-if="isRegister" class="block">用户名 3—20 位字母、数字或下划线。</span>
           </p>
           <div class="mt-5 h-px w-12 bg-zheshi-500/40" aria-hidden="true"></div>
 
           <form class="mt-7 space-y-5" novalidate @submit.prevent="submit">
             <label class="block">
-              <span class="text-[11px] tracking-[0.16em] text-ink-500">账号</span>
+              <span class="text-[11px] tracking-[0.16em] text-ink-500">{{ isRegister ? '用户名' : '账号' }}</span>
               <input
                 ref="accountInput"
                 v-model="account"
                 type="text"
                 autocomplete="username"
-                placeholder="请输入账号"
+                :placeholder="isRegister ? '3—20 位字母、数字或下划线' : '请输入账号'"
                 class="mt-2 w-full border border-ink-900/20 bg-miwhite-50 px-3.5 py-3 text-[14px] text-ink-900 placeholder:text-ink-500/60 focus:border-zheshi-500 focus:outline-none focus:ring-1 focus:ring-zheshi-500/40"
                 :aria-invalid="Boolean(error)"
+                @input="error = ''"
+              />
+            </label>
+
+            <label v-if="isRegister" class="block">
+              <span class="text-[11px] tracking-[0.16em] text-ink-500">昵称（选填）</span>
+              <input
+                ref="nicknameInput"
+                v-model="nickname"
+                type="text"
+                maxlength="32"
+                placeholder="留言时展示的名字，留空则用用户名"
+                class="mt-2 w-full border border-ink-900/20 bg-miwhite-50 px-3.5 py-3 text-[14px] text-ink-900 placeholder:text-ink-500/60 focus:border-zheshi-500 focus:outline-none focus:ring-1 focus:ring-zheshi-500/40"
                 @input="error = ''"
               />
             </label>
@@ -207,8 +291,8 @@ const submit = async () => {
                   ref="passwordInput"
                   v-model="password"
                   :type="showPassword ? 'text' : 'password'"
-                  autocomplete="current-password"
-                  placeholder="请输入密码"
+                  :autocomplete="isRegister ? 'new-password' : 'current-password'"
+                  :placeholder="isRegister ? '6—32 位' : '请输入密码'"
                   class="w-full border border-ink-900/20 bg-miwhite-50 py-3 pl-3.5 pr-14 text-[14px] text-ink-900 placeholder:text-ink-500/60 focus:border-zheshi-500 focus:outline-none focus:ring-1 focus:ring-zheshi-500/40"
                   :aria-invalid="Boolean(error)"
                   @input="error = ''"
@@ -224,6 +308,20 @@ const submit = async () => {
               </span>
             </label>
 
+            <label v-if="isRegister" class="block">
+              <span class="text-[11px] tracking-[0.16em] text-ink-500">确认密码</span>
+              <input
+                ref="confirmInput"
+                v-model="confirm"
+                :type="showPassword ? 'text' : 'password'"
+                autocomplete="new-password"
+                placeholder="再输入一次密码"
+                class="mt-2 w-full border border-ink-900/20 bg-miwhite-50 px-3.5 py-3 text-[14px] text-ink-900 placeholder:text-ink-500/60 focus:border-zheshi-500 focus:outline-none focus:ring-1 focus:ring-zheshi-500/40"
+                :aria-invalid="Boolean(error)"
+                @input="error = ''"
+              />
+            </label>
+
             <p v-if="error" class="text-[12px] leading-relaxed text-[#8E4F45]" role="alert">
               {{ error }}
             </p>
@@ -234,12 +332,13 @@ const submit = async () => {
               class="w-full border border-zheshi-600 bg-zheshi-600 px-4 py-3 text-[12px] tracking-[0.18em] text-miwhite-50 transition-colors duration-300 hover:bg-zheshi-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zheshi-400 focus-visible:ring-offset-2 focus-visible:ring-offset-miwhite-50 disabled:cursor-wait disabled:opacity-60"
               :disabled="submitting"
             >
-              {{ submitting ? '正在登录…' : '登录' }}
+              {{ submitting ? (isRegister ? '正在注册…' : '正在登录…') : isRegister ? '注册并登录' : '登录' }}
             </button>
           </form>
 
-          <!-- 演示账号：点击自动填入，不连接后端 -->
+          <!-- 演示账号：点击自动填入，账号由后端 seed 提供 -->
           <button
+            v-if="!isRegister"
             type="button"
             class="group mt-5 w-full border border-dashed border-zheshi-500/40 bg-miwhite-100/70 p-4 text-left transition-colors duration-300 hover:border-zheshi-500/70 hover:bg-miwhite-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zheshi-400"
             @click="fillDemo"
@@ -259,8 +358,16 @@ const submit = async () => {
           </button>
 
           <p class="mt-4 text-center text-[10px] leading-relaxed tracking-[0.08em] text-ink-500">
-            仅用于课程演示，不会上传任何账号信息
+            账号数据存储于课程演示后端，仅用于观展互动
           </p>
+
+          <button
+            type="button"
+            class="mt-3 w-full text-center text-[11px] tracking-[0.1em] text-zheshi-600 transition-colors hover:text-zheshi-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zheshi-400"
+            @click="switchMode(isRegister ? 'login' : 'register')"
+          >
+            {{ isRegister ? '已有账号？返回登录' : '还没有账号？注册观展账户' }}
+          </button>
         </div>
       </div>
     </Transition>

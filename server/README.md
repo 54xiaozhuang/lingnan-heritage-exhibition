@@ -20,7 +20,7 @@ server/
 ├─ sql/schema.sql         # 建库建表（可重复执行）
 ├─ tools/export-data.mjs  # 把展示端 ESM 数据打包成 Node 可读 bundle
 ├─ tools/seed.mjs         # 建库 + 导入 46 件展品 / 21 市 / 账号
-├─ test/api-selftest.mjs  # 40 条接口自测
+├─ test/api-selftest.mjs  # 48 条接口自测
 ├─ uploads/               # 运行后生成
 └─ .env                   # 本机配置（DB 3307、JWT_SECRET）
 ```
@@ -50,7 +50,7 @@ npm --prefix server run dev        # 或 npm --prefix server run start，http://
 | --- | --- | --- | --- |
 | `admin` | `feiyi2026` | admin | 全部权限 |
 | `demo` | `feiyi2026` | editor | 管理端日常操作 |
-| `viewer` | `feiyi2026` | user | 移动端评论与收藏 |
+| `viewer` | `feiyi2026` | user | PC / 移动端评论与收藏 |
 
 ## 接口分组
 
@@ -62,6 +62,7 @@ npm --prefix server run dev        # 或 npm --prefix server run start，http://
 | `/api/categories` `/api/zones` `/api/cities` | 门类、文化区、21 市与各市展品 |
 | `/api/exhibits/:slug/comments` | 评论读取与发表（先审后发） |
 | `/api/admin/comments` | 评论审核 |
+| `/api/admin/users` | 用户列表、角色调整、停用 / 启用（admin） |
 | `/api/favorites` | 收藏（幂等） |
 | `/api/admin/stats` | 看板统计 |
 
@@ -79,10 +80,10 @@ npm --prefix server run dev        # 或 npm --prefix server run start，http://
 ## 自测
 
 ```bash
-npm --prefix server test    # 40 条，需后端已启动在 3000
+npm --prefix server test    # 48 条，需后端已启动在 3000
 ```
 
-自测会写入测试用户、下架展品与评论；演示前执行 `npm run data:export` 后 `npm --prefix server run seed` 重置。
+自测会写入 2 个测试用户、下架展品与评论；演示前执行 `npm run data:export` 后 `npm --prefix server run seed` 重置。
 
 ## 常见问题
 

@@ -36,6 +36,7 @@ async function logout() {
         <el-menu-item index="/dashboard">数据看板</el-menu-item>
         <el-menu-item index="/exhibits">展品管理</el-menu-item>
         <el-menu-item index="/comments">评论审核</el-menu-item>
+        <el-menu-item v-if="auth.user?.role === 'admin'" index="/users">用户管理</el-menu-item>
       </el-menu>
 
       <p class="aside-foot">Vue 3 + Element Plus<br />Express + MySQL</p>

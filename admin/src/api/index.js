@@ -47,6 +47,9 @@ export const api = {
 
   comments: (params) => http.get('/admin/comments', { params }),
   auditComment: (id, status) => http.patch(`/admin/comments/${id}`, { status }),
+
+  users: (params) => http.get('/admin/users', { params }),
+  updateUser: (id, payload) => http.patch(`/admin/users/${id}`, payload),
 }
 
 export default http

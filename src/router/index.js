@@ -20,6 +20,12 @@ const routes = [
     meta: { title: '展品详情 · 岭南非遗数字展' },
   },
   {
+    path: '/favorites',
+    name: 'favorites',
+    component: () => import('@/views/FavoritesView.vue'),
+    meta: { title: '我的收藏 · 岭南非遗数字展' },
+  },
+  {
     path: '/context',
     name: 'context',
     component: () => import('@/views/ContextView.vue'),

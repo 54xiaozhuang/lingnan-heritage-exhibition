@@ -24,12 +24,21 @@ const regionText = computed(() => {
   return cities.length ? cities.join(' / ') : detail.value.regionText
 })
 
+// 后端入库时做了 HTML 转义，展示前还原一次；插值本身不会再解析 HTML
+const decodeEntities = (text = '') =>
+  String(text)
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&')
+
 async function load() {
   loading.value = true
   try {
     const [d, c] = await Promise.all([api.exhibit(slug.value), api.comments(slug.value, { pageSize: 20 })])
     detail.value = d
-    comments.value = c.list
+    comments.value = (c.list || []).map((item) => ({ ...item, content: decodeEntities(item.content) }))
     commentTotal.value = c.total
   } catch (e) {
     uni.showToast({ title: e.message, icon: 'none' })

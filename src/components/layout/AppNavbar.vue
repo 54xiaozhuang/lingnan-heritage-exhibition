@@ -6,6 +6,9 @@ import { useAuth } from '@/composables/useAuth'
 
 const route = useRoute()
 const { user, isLoggedIn, logout } = useAuth()
+const roleLabel = computed(
+  () => ({ admin: '管理员', editor: '内容编辑', user: '观展观众' }[user.value?.role] || '观展观众')
+)
 const scrolled = ref(false)
 const menuOpen = ref(false)
 const menuButton = ref(null)
@@ -211,9 +214,18 @@ watch(
               >
                 <p class="text-[10px] tracking-[0.18em] text-ink-500">观展账户</p>
                 <p class="mt-2 font-serif text-[18px] tracking-[0.08em] text-ink-900">{{ user.name }}</p>
-                <p class="mt-1 text-[11px] tracking-[0.08em] text-ink-500">{{ user.account }}</p>
+                <p class="mt-1 text-[11px] tracking-[0.08em] text-ink-500">{{ user.account }} · {{ roleLabel }}</p>
                 <div class="my-4 h-px bg-ink-900/10" aria-hidden="true"></div>
-                <p class="text-[10.5px] leading-relaxed text-ink-500">评论留言功能将在下一阶段开放</p>
+                <p class="text-[10.5px] leading-relaxed text-ink-500">评论留言与展品收藏已开启</p>
+                <RouterLink
+                  to="/favorites"
+                  class="mt-3 flex items-center justify-between border border-ink-900/15 px-3 py-2 text-[11px] tracking-[0.14em] text-ink-700 transition-colors duration-300 hover:border-ihred-500/50 hover:text-ihred-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ihred-400"
+                  role="menuitem"
+                  @click="accountOpen = false"
+                >
+                  <span>我的收藏</span>
+                  <span aria-hidden="true">→</span>
+                </RouterLink>
                 <button
                   type="button"
                   class="mt-4 w-full border border-ink-900/15 px-3 py-2 text-[11px] tracking-[0.14em] text-ink-700 transition-colors duration-300 hover:border-ihred-500/50 hover:text-ihred-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ihred-400"
@@ -308,7 +320,7 @@ watch(
 
           <div class="mt-5 flex items-center justify-between border-t border-ink-900/10 pt-4 text-[11px] tracking-[0.14em] text-ink-500">
             <template v-if="!isLoggedIn">
-              <span>评论留言需登录</span>
+              <span>登录后可评论与收藏</span>
               <button
                 type="button"
                 class="text-ihred-600 transition-colors hover:text-ihred-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ihred-400"
@@ -319,13 +331,22 @@ watch(
             </template>
             <template v-else>
               <span>{{ user.name }} · 已登录</span>
-              <button
-                type="button"
-                class="text-ihred-600 transition-colors hover:text-ihred-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ihred-400"
-                @click="signOut(); menuOpen = false"
-              >
-                退出
-              </button>
+              <span class="flex items-center gap-4">
+                <RouterLink
+                  to="/favorites"
+                  class="text-ihred-600 transition-colors hover:text-ihred-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ihred-400"
+                  @click="menuOpen = false"
+                >
+                  我的收藏
+                </RouterLink>
+                <button
+                  type="button"
+                  class="text-ihred-600 transition-colors hover:text-ihred-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ihred-400"
+                  @click="signOut(); menuOpen = false"
+                >
+                  退出
+                </button>
+              </span>
             </template>
           </div>
 

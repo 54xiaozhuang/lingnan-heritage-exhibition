@@ -53,6 +53,10 @@ function go(slug) {
   uni.navigateTo({ url: `/pages/detail/detail?slug=${slug}` })
 }
 
+function goRegister() {
+  uni.navigateTo({ url: '/pages/register/register' })
+}
+
 onShow(() => {
   if (session.token) loadFav()
 })
@@ -72,6 +76,7 @@ onShow(() => {
         <input v-model="form.password" class="input" password placeholder="密码" />
       </view>
       <view class="login-btn" :class="{ busy: loading }" @click="login">{{ loading ? '登录中…' : '登录' }}</view>
+      <view class="register-link" @click="goRegister">没有账号？注册观展账户 →</view>
       <view class="demo">
         <text class="demo-title">演示账号</text>
         <text class="demo-line">demo / feiyi2026　内容编辑</text>
@@ -167,6 +172,13 @@ onShow(() => {
 }
 .login-btn.busy {
   opacity: 0.7;
+}
+.register-link {
+  margin-top: 14px;
+  text-align: center;
+  color: #a81418;
+  font-size: 12px;
+  letter-spacing: 0.5px;
 }
 .demo {
   margin-top: 20px;
