@@ -1,0 +1,72 @@
+# 岭南非遗数字展 · 项目统一规范（.lingma/rules）
+
+本文件是展示端（`src/`）、PC 管理端（`admin/`）、uni-app 移动端（`mobile/`）、后端（`server/`）共用的唯一规范。
+AI 生成代码时必须遵守；生成结果与本文冲突时，以本文与 `docs/01`~`docs/03` 为准，并同步修改文档。
+
+---
+
+## 1. 单一事实来源
+
+| 内容 | 以哪份文件为准 |
+| --- | --- |
+| 功能范围与优先级（P0/P1/P2） | `docs/01-需求与设计说明书.md` |
+| 表名、字段、索引、建表 SQL | `docs/02-数据库设计.md` |
+| 接口路径、参数、响应、错误码 | `docs/03-接口清单.md` |
+| 素材来源与授权状态 | `docs/04-素材来源与授权清单.md` |
+| AI 使用环节与提示词 | `docs/prompts.md`、`docs/05`、`docs/08` |
+
+规则：先改文档，再改代码；不允许代码里出现文档中没有的字段或路径。
+
+## 2. 目录与命名
+
+- 前端组件文件 `PascalCase.vue`；页面放 `views/`（管理端、展示端）或 `pages/`（移动端）；可复用片段放 `components/`。
+- 普通脚本与目录一律小写短横线：`api/index.js`、`middleware/rate-limit` 风格保持一致，不新增下划线命名。
+- 后端按 `routes / middleware / db / config / utils` 分层，路由文件只做参数校验与编排，SQL 一律走 `db/pool.js` 封装。
+- 变量 `camelCase`；数据库字段与表名 `snake_case`；接口 JSON 字段 `camelCase`（如 `pageSize`、`updatedAt`）。
+- 常量枚举大写：`CODES`、`ROLES`、`EXHIBIT_STATUS`。
+
+## 3. 接口约定（两端必须共用同一套）
+
+1. 所有请求走 `baseURL = /api`，由 Vite 代理到 `http://127.0.0.1:3000`；**禁止硬编码 `localhost:3000` 以外的地址**。
+2. 统一响应体：`{ code, message, data }`，`code === 0` 为成功。
+3. 错误码分段：`400xx` 参数、`401xx` 未登录/令牌失效、`403xx` 越权、`404xx` 资源不存在、`409xx` 冲突、`429xx` 限流、`500xx` 服务端。前端只按 `code` 分支，不解析 `message` 文案做逻辑。
+4. 分页一律 `page`（从 1 起）+ `pageSize`（1—50，超出截断并回显实际值），响应含 `total / page / pageSize / list`。
+5. 鉴权：`Authorization: Bearer <JWT>`；写接口需 `editor` 或 `admin`，用户管理仅 `admin`。
+6. 时间统一 `YYYY-MM-DD HH:mm:ss`（数据库 DATETIME），前端不做时区换算。
+7. 上传：仅 `jpg/png/webp`，单文件 ≤ 5 MB，服务端 UUID 重命名，返回相对路径由 `/uploads` 暴露。
+
+## 4. 错误处理口径
+
+- 后端：业务错误抛 `AppError(code, message)`，由 `errorHandler` 统一输出；**任何情况下不把 SQL、堆栈、文件路径返回给客户端**，只写服务端日志并带 `requestId`。
+- 前端：请求统一经 `api/request`（移动端）或 `api/http`（展示端、管理端）封装，失败统一 `ElMessage`（PC）/ `uni.showToast`（移动端），文案用后端 `message`，不自己拼英文异常。
+- 空态、加载态、失败重试三态必须齐全；列表为空要有空态文案，不允许白屏。
+
+## 5. 样式与交互
+
+- 管理端：Element Plus 组件 + `admin/src/styles/main.css` 中的 CSS 变量，不引入第二套 UI 库，不写行内魔法色值。
+- 移动端：尺寸用 `rpx` 或百分比 + `box-sizing: border-box`（栅格卡片必须显式写 `border-box`，否则 padding 撑破一行三列）。
+- 展示端：沿用现有 Tailwind 与「新中式、低饱和」配色，不新增高饱和度主色。
+- 交互：删除、下架等破坏性操作必须二次确认；表单提交期间按钮 `loading`；成功后刷新当前页数据而不是整页 reload。
+
+## 6. 安全红线（AI 生成代码必须逐条自查）
+
+1. SQL 只用 `mysql2` 的 `execute()` + `?` 占位符；动态条件**只拼列名白名单，不拼用户输入**。
+2. 用户输入渲染禁止 `v-html`；确需富文本时先服务端转义。
+3. 密码只存 `bcrypt` 哈希；响应与 JWT 载荷不得出现 `password_hash`。
+4. 不记录手机号、身份证等本项目未采集的隐私字段；令牌存 `localStorage` 但不与用户隐私同存。
+5. 不提交 `.env`、密钥、`node_modules`、`dist`、`uploads`。
+6. 外部依赖（CDN、B 站嵌入）必须可降级：加载失败不阻塞主流程。
+
+## 7. AI 使用规则
+
+1. 一次只让 AI 产出可验证的片段（一个接口、一个组件、一段 SQL），不整站生成。
+2. 生成后必须：核对字段名与 `docs/03` 一致 → 跑 `npm run build` → 无 console error → 才进入下一模块。
+3. 每次使用后在本轮结束前补 `docs/prompts.md`：环节、工具与版本、提示词、产出、人工修改、种子/参数（取不到写「未记录」，**不得伪造**）。
+4. AI 给出的行政区划代码、数量、批次、授权状态一律视为待核实，须回到官方来源实测。
+5. 涉及权限、上传、用户输入的代码，AI 初稿只作参考，人工补边界。
+
+## 8. Git 约定
+
+- 分支：`main`（可交付）/ `develop`（集成分支）/ `feature-<模块>`。
+- 提交信息：`feat: 新增展品列表接口`、`fix: 修正 pageSize 上限`、`docs: 补接口自测报告`、`chore: 升级 vite`。
+- 一个提交只做一件事；`dist`、`node_modules`、`.env` 由 `.gitignore` 排除。
