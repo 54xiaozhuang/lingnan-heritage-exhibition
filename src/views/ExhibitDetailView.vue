@@ -19,6 +19,7 @@ const remote = ref(null)
 const authOpen = ref(false)
 const favBusy = ref(false)
 const favNotice = ref('')
+const pendingFavorite = ref(false)
 let favTimer = 0
 
 const comments = ref([])
@@ -110,6 +111,7 @@ const loadComments = async (page = 1, append = false) => {
 
 const toggleFavorite = async () => {
   if (!isLoggedIn.value) {
+    pendingFavorite.value = true
     authOpen.value = true
     return
   }
@@ -181,6 +183,7 @@ watch(
     commentText.value = ''
     commentNotice.value = ''
     commentError.value = ''
+    pendingFavorite.value = false
     loadRemote()
     loadComments()
   },
@@ -188,14 +191,19 @@ watch(
 )
 
 // 登录 / 退出后重新同步收藏与留言（登录后能看到自己的待审留言）
-watch(isLoggedIn, (loggedIn) => {
+watch(isLoggedIn, async (loggedIn) => {
   if (!exhibit.value) return
   if (loggedIn) {
-    loadRemote()
-  } else if (remote.value) {
-    remote.value = { ...remote.value, favorited: false }
+    await loadRemote()
+    if (pendingFavorite.value) {
+      pendingFavorite.value = false
+      await toggleFavorite()
+    }
+  } else {
+    pendingFavorite.value = false
+    if (remote.value) remote.value = { ...remote.value, favorited: false }
   }
-  loadComments(1)
+  await loadComments(1)
 })
 
 onBeforeUnmount(() => window.clearTimeout(favTimer))

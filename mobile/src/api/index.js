@@ -17,7 +17,7 @@ export const api = {
   exhibits: (params) => request(`/exhibits${qs(params)}`),
   exhibit: (slug) => request(`/exhibits/${slug}`, { token: session.token }),
 
-  comments: (slug, params) => request(`/exhibits/${slug}/comments${qs(params)}`),
+  comments: (slug, params) => request(`/exhibits/${slug}/comments${qs(params)}`, { token: session.token }),
   postComment: (slug, content) =>
     request(`/exhibits/${slug}/comments`, { method: 'POST', data: { content }, token: session.token }),
 
