@@ -1132,18 +1132,7 @@ function createHall(THREE, disposer, mats, tex) {
   outside.position.set(0, doorH / 2, -0.35);
   frontWall.add(outside);
 
-  /* 角落点缀：木雕花格、陶瓷纹样挂板、鼓凳（体量小，不抢展品） */
-  const screens = [
-    [-hx + 1.6, -hz + 1.4, Math.PI / 4],        // 后左角
-    [hx - 1.6, -hz + 1.4, -Math.PI / 4],        // 后右角
-    [-hx + 1.5, hz - 1.3, Math.PI * 0.75]       // 前左角
-  ];
-  for (const [x, z, ry] of screens) {
-    const s = B.makeLatticeScreen(1.5, 2.3);
-    s.position.set(x, 0, z);
-    s.rotation.y = ry;
-    scene.add(s);
-  }
+  /* 角落点缀：陶瓷纹样挂板、鼓凳（体量小，不抢展品） */
   const standL = B.makeCeramicStand();
   standL.position.set(-hx + 0.55, 0, 2.6); standL.rotation.y = Math.PI / 2; scene.add(standL);
   const standR = B.makeCeramicStand();
